@@ -157,6 +157,11 @@ export function pasangShell({ profile, aktif, launcher = null }) {
         e.preventDefault();
         return;
       }
+      /* jangan berpindah bila tadi hanya menggeser deretan ikon */
+      if (deret.dataset.geser === '1') {
+        e.preventDefault();
+        return;
+      }
       /* ikon maju dulu, baru berpindah halaman */
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       e.preventDefault();
@@ -236,6 +241,30 @@ export function pasangShell({ profile, aktif, launcher = null }) {
     clearTimeout(timerGelombang);
     timerGelombang = setTimeout(gelombang, 24);
   }, { passive: true });
+
+  /* geser dengan mouse juga, bukan hanya trackpad/sentuh */
+  let seret = false;
+  let mulaiX = 0;
+  let mulaiScroll = 0;
+  deret.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
+    seret = true;
+    mulaiX = e.clientX;
+    mulaiScroll = deret.scrollLeft;
+    deret.style.cursor = 'grabbing';
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!seret) return;
+    const geser = e.clientX - mulaiX;
+    if (Math.abs(geser) > 3) deret.dataset.geser = '1';
+    deret.scrollLeft = mulaiScroll - geser;
+  });
+  window.addEventListener('pointerup', () => {
+    if (!seret) return;
+    seret = false;
+    deret.style.cursor = '';
+    setTimeout(() => { delete deret.dataset.geser; }, 40);
+  });
 
   const sebar = (sumber) => {
     const tanpaGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -37,7 +37,7 @@ body:has(.tema-tagihan) { background: #d8c7a0; }
   pointer-events: none; opacity: 0; visibility: hidden;
   transition: opacity .26s ease, visibility .26s;
 }
-.menu-papan.buka { opacity: 1; visibility: visible; }
+.menu-papan.buka { opacity: 1; visibility: visible; pointer-events: auto; }
 .menu-papan__tirai {
   position: absolute; inset: 0;
   background: rgba(20, 10, 5, .45);
@@ -71,6 +71,9 @@ body:has(.tema-tagihan) { background: #d8c7a0; }
   padding: 26px 22px 20px;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
 }
 .menu-papan__deret::-webkit-scrollbar { display: none; }
 .menu-papan__hint {
@@ -86,8 +89,8 @@ body:has(.tema-tagihan) { background: #d8c7a0; }
   background: #fbf5e4; color: #2b1a0e;
   text-decoration: none; font-size: 12px; text-align: center;
   box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
-  translate: 0 var(--lift, 0px);
-  transition: translate .28s cubic-bezier(.2, .8, .3, 1), transform .18s ease,
+  translate: 0 0;
+  transition: translate .26s cubic-bezier(.2, .8, .3, 1), transform .18s ease,
     box-shadow .18s ease, background-color .18s ease;
   animation: pop .62s cubic-bezier(.2, 1.3, .4, 1) backwards;
   animation-delay: calc(var(--i, 0) * 70ms);
@@ -100,6 +103,10 @@ body:has(.tema-tagihan) { background: #d8c7a0; }
 .menu-papan:not(.buka) .mi { animation: none; }
 
 /* ikon yang disentuh tampil paling depan */
+.menu-papan__deret .mi.siap {
+  translate: 0 var(--lift, 0px);
+}
+
 .menu-papan__deret .mi:hover,
 .menu-papan__deret .mi:focus-visible {
   background: #fffdf7;
