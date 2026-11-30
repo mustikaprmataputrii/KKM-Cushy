@@ -12,96 +12,81 @@
   <link rel="preload" href="/assets/fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/caveat-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
 
-  <main class="app page">
-    <div class="page__head">
-      <h1>Catatan Policy Brief</h1>
-      <p>Catat temuan lapangan apa adanya. Dirapikan nanti saat menyusun policy brief.</p>
-    </div>
+  <main class="app page tema-catatan">
+    <div class="cork">
+      <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
 
-    <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
-
-    <div class="gabus">
-      <section class="card" aria-label="Rangkuman tim">
-        <h2 class="card__title">Rangkuman tim</h2>
-        <div class="stack">
-          <div class="summary-card">
-            <h3>Masalah utama</h3>
-            <p id="r-masalah" class="kosong">Belum diisi</p>
-          </div>
-          <div class="summary-card">
-            <h3>Ide solusi / rekomendasi</h3>
-            <p id="r-solusi" class="kosong">Belum diisi</p>
-          </div>
-          <div class="summary-card">
-            <h3>Pihak yang dituju</h3>
-            <p id="r-pihak" class="kosong">Belum diisi</p>
-          </div>
+      <section class="sum" aria-label="Rangkuman tim">
+        <h1>Rangkuman proker</h1>
+        <div class="summary-card">
+          <h3>Masalah utama</h3>
+          <p id="r-masalah" class="kosong">Belum diisi</p>
+        </div>
+        <div class="summary-card">
+          <h3>Ide solusi / rekomendasi</h3>
+          <p id="r-solusi" class="kosong">Belum diisi</p>
+        </div>
+        <div class="summary-card">
+          <h3>Pihak yang dituju</h3>
+          <p id="r-pihak" class="kosong">Belum diisi</p>
         </div>
         <p class="hint" id="r-info" style="margin-top:10px">
           Rangkuman diisi bersama menjelang akhir KKM.
         </p>
       </section>
 
-      <details class="card" id="panel-form">
-        <summary id="judul-form">Tambah catatan</summary>
-        <div class="card__body">
-          <form id="form-catatan" novalidate>
-            <div class="field">
-              <label for="tanggal">Tanggal</label>
-              <input id="tanggal" type="date" required>
-              <p class="hint" id="tanggal-teks">-</p>
-            </div>
-            <div class="field">
-              <label for="judul">Judul sementara <span class="hint" style="display:inline">(opsional)</span></label>
-              <input id="judul" type="text" maxlength="120"
-                     placeholder="Misal: Pencatatan panen melon masih manual">
-            </div>
-            <div class="field">
-              <label for="temuan">Temuan / catatan</label>
-              <textarea id="temuan" rows="4" maxlength="2000" required
-                        placeholder="Masalah, data, kondisi, atau usulan warga"></textarea>
-            </div>
-            <div class="field">
-              <label for="sumber">Sumber / narasumber</label>
-              <input id="sumber" type="text" maxlength="120"
-                     placeholder="Misal: Pak Slamet (mitra melon)">
-            </div>
-            <div class="field">
-              <label for="bukti">Bukti</label>
-              <input id="bukti" type="text" maxlength="200"
-                     placeholder="Nama file atau tautan Google Drive">
-            </div>
-            <div class="stack">
-              <button class="btn btn--primary" type="submit" id="btn-simpan">Simpan catatan</button>
-              <button class="btn btn--ghost" type="button" id="btn-batal" hidden>Batal mengubah</button>
-            </div>
-          </form>
-        </div>
-      </details>
-
-      <div class="row-actions" style="margin:14px 0 10px">
-        <span class="badge" id="jumlah" style="background:var(--paper);color:var(--ink)">0</span>
+      <div class="row-actions" style="margin:0 0 16px">
+        <button class="btn btn--secondary btn--small" type="button" id="btn-tambah">
+          + Tambah catatan
+        </button>
         <button class="btn btn--secondary btn--small" type="button" id="btn-unduh">
-          Unduh PDF catatan saya
+          Ekspor PDF
         </button>
       </div>
 
-      <ul class="list" id="daftar">
-        <li class="empty">Memuat…</li>
-      </ul>
-    </div>
+      <form id="form-catatan" class="card" novalidate hidden style="margin-bottom:18px">
+        <h2 class="card__title" id="judul-form">Tambah catatan</h2>
+        <div class="field">
+          <label for="tanggal">Tanggal</label>
+          <input id="tanggal" type="date" required>
+          <p class="hint" id="tanggal-teks">-</p>
+        </div>
+        <div class="field">
+          <label for="judul">Judul sementara (opsional)</label>
+          <input id="judul" type="text" maxlength="120"
+                 placeholder="Misal: Pencatatan panen melon masih manual">
+        </div>
+        <div class="field">
+          <label for="temuan">Temuan / catatan</label>
+          <textarea id="temuan" rows="3" maxlength="2000" required
+                    placeholder="Masalah, data, kondisi, atau usulan warga"></textarea>
+        </div>
+        <div class="field">
+          <label for="sumber">Sumber / narasumber</label>
+          <input id="sumber" type="text" maxlength="120" placeholder="Misal: Pak Slamet">
+        </div>
+        <div class="field">
+          <label for="bukti">Bukti</label>
+          <input id="bukti" type="text" maxlength="200" placeholder="Nama file atau tautan Google Drive">
+        </div>
+        <div class="stack">
+          <button class="btn btn--primary" type="submit" id="btn-simpan">Simpan catatan</button>
+          <button class="btn btn--ghost" type="button" id="btn-batal" hidden>Batal mengubah</button>
+        </div>
+      </form>
 
-    <p class="footer-note">
-      Anggota satu tim dapat melihat semua catatan timnya, tetapi hanya dapat
-      mengubah atau menghapus catatan miliknya sendiri.
-    </p>
+      <div class="ntap" id="daftar">
+        <div class="nt"><p class="nt__isi">Memuat…</p></div>
+      </div>
+    </div>
   </main>
 
-  <nav id="tabbar"></nav>
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/policy-brief.js"></script>
 </body>

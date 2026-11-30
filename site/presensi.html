@@ -11,54 +11,45 @@
   <link rel="apple-touch-icon" href="/assets/icon-128.png">
   <link rel="preload" href="/assets/fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
 
-  <main class="app page">
-    <div class="kalender">
-      <div class="kalender__kepala">
-        <p class="kalender__eyebrow">Kalender kehadiran</p>
-        <h1 class="kalender__judul">Presensi</h1>
-        <p class="kalender__tanggal" id="tanggal-hari-ini">-</p>
+  <main class="app page tema-presensi">
+    <div class="cal">
+      <div class="hd">
+        <h1>Presensi</h1>
+        <p id="tanggal-hari-ini">-</p>
       </div>
 
-      <div class="kalender__badan">
+      <div class="isi">
         <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
 
-        <section class="kalender__blok" aria-label="Kehadiran hari ini">
-          <h2 class="card__title">Hari ini</h2>
-
-          <div class="segment" id="segment" role="group" aria-label="Pilih status kehadiran">
-            <button type="button" class="segment__btn" data-status="H" aria-pressed="false">
-              <strong>H</strong><span>Hadir</span>
-            </button>
-            <button type="button" class="segment__btn" data-status="I" aria-pressed="false">
-              <strong>I</strong><span>Izin</span>
-            </button>
-            <button type="button" class="segment__btn" data-status="S" aria-pressed="false">
-              <strong>S</strong><span>Sakit</span>
-            </button>
+        <div>
+          <b>Hari ini (WIB)</b>
+          <div style="margin:10px 0 12px" id="segment" role="group" aria-label="Pilih status kehadiran">
+            <button class="sb" type="button" data-status="H" aria-pressed="false">H</button>
+            <button class="sb" type="button" data-status="I" aria-pressed="false">I</button>
+            <button class="sb" type="button" data-status="S" aria-pressed="false">S</button>
           </div>
 
-          <div class="field">
-            <label for="catatan">Catatan
-              <span class="hint" id="catatan-wajib" style="display:inline"></span>
-            </label>
-            <textarea id="catatan" rows="2" maxlength="300"
-                      placeholder="Wajib diisi bila memilih Izin atau Sakit"></textarea>
-            <p class="hint" id="info-kunci">
-              Presensi hanya dapat diubah pada hari yang sama. Setelah tanggal berganti,
-              data terkunci.
-            </p>
+          <label for="catatan">Alasan
+            <span class="hint" id="catatan-wajib" style="display:inline">(wajib untuk I dan S)</span>
+          </label>
+          <textarea id="catatan" rows="2" maxlength="300"
+                    placeholder="Wajib diisi bila memilih Izin atau Sakit"></textarea>
+
+          <p class="hint" id="info-kunci">Presensi hanya dapat diubah pada hari yang sama.</p>
+
+          <div class="kaki" style="margin-top:12px">
+            <button class="btn btn--primary" type="button" id="btn-simpan">Cap &amp; Simpan</button>
           </div>
+        </div>
 
-          <button class="btn btn--primary" type="button" id="btn-simpan">Simpan presensi</button>
-        </section>
-
-        <section class="kalender__blok" aria-label="Ringkasan">
-          <h2 class="card__title">Ringkasan saya</h2>
-          <div class="stats">
+        <div>
+          <b>Ringkasan saya</b>
+          <div class="stats" style="margin-top:10px">
             <div class="stat"><span class="stat__num" id="n-h">0</span><span class="stat__label">Hadir</span></div>
             <div class="stat"><span class="stat__num" id="n-i">0</span><span class="stat__label">Izin</span></div>
             <div class="stat"><span class="stat__num" id="n-s">0</span><span class="stat__label">Sakit</span></div>
@@ -66,30 +57,32 @@
             <div class="stat"><span class="stat__num" id="n-b">0</span><span class="stat__label">Belum</span></div>
           </div>
           <p class="hint" id="persen-teks" style="margin-top:10px">-</p>
-          <div class="row-actions">
+          <div class="kaki">
             <button class="btn btn--secondary btn--small" type="button" id="btn-unduh">
-              Unduh PDF presensi saya
+              Ekspor PDF pribadi
             </button>
           </div>
-        </section>
+        </div>
 
-        <section class="kalender__lembar" aria-label="Riwayat presensi">
-          <div class="kalender__pekan" aria-hidden="true">
+        <div>
+          <div class="pekan" aria-hidden="true">
             <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span>
             <span>Kam</span><span>Jum</span><span>Sab</span>
           </div>
-          <div class="kalender__grid" id="riwayat">
+          <div class="gd" id="riwayat">
             <p class="empty">Memuat…</p>
           </div>
-          <p class="kalender__catatan">H = Hadir · I = Izin · S = Sakit · A = Alpa</p>
-        </section>
+          <p class="hint" style="text-align:center;margin-top:8px">
+            H = Hadir, I = Izin, S = Sakit, A = Alpa
+          </p>
+        </div>
       </div>
     </div>
 
-    <p class="footer-note" id="info-periode">-</p>
+    <p class="footer-note" id="info-periode" style="color:#f3e9d2;border-color:rgba(243,233,210,.35)">-</p>
   </main>
 
-  <nav id="tabbar"></nav>
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/presensi.js"></script>
 </body>

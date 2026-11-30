@@ -11,64 +11,51 @@
   <link rel="apple-touch-icon" href="/assets/icon-128.png">
   <link rel="preload" href="/assets/fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
 
-  <main class="app page">
-    <div class="buku">
-      <section class="buku__halaman buku__halaman--garis" aria-label="Formulir logbook">
-        <h1 class="buku__judul">Logbook harian</h1>
+  <main class="app page tema-logbook">
+    <div class="bookp">
+      <section class="lp" aria-label="Formulir logbook">
+        <h1>Logbook</h1>
         <p class="hint" id="info-minggu">-</p>
 
         <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
 
-        <details class="card" id="panel-form" open>
-          <summary id="judul-form">Tambah entri</summary>
-          <div class="card__body">
-            <form id="form-logbook" novalidate>
-              <div class="field">
-                <label for="tanggal">Hari / tanggal</label>
-                <input id="tanggal" name="tanggal" type="date" required>
-                <p class="hint" id="tanggal-teks">-</p>
-              </div>
+        <form id="form-logbook" novalidate style="margin-top:10px">
+          <label for="tanggal">Tanggal</label>
+          <input id="tanggal" name="tanggal" type="date" required>
+          <p class="hint" id="tanggal-teks">-</p>
 
-              <div class="field">
-                <label for="kegiatan">Kegiatan</label>
-                <textarea id="kegiatan" name="kegiatan" rows="3" maxlength="500"
-                          placeholder="Contoh: Pendampingan pencatatan hasil panen melon"
-                          required></textarea>
-              </div>
+          <label for="kegiatan">Kegiatan</label>
+          <input id="kegiatan" name="kegiatan" type="text" maxlength="500"
+                 placeholder="Contoh: Pendampingan pencatatan hasil panen melon" required>
 
-              <div class="field">
-                <label for="hasil">Hasil</label>
-                <textarea id="hasil" name="hasil" rows="2" maxlength="1000"
-                          placeholder="Apa yang dihasilkan atau dipelajari?"></textarea>
-              </div>
+          <label for="hasil">Hasil</label>
+          <input id="hasil" name="hasil" type="text" maxlength="1000"
+                 placeholder="Apa yang dihasilkan atau dipelajari?">
 
-              <div class="field">
-                <label for="tindak_lanjut">Tindak lanjut</label>
-                <textarea id="tindak_lanjut" name="tindak_lanjut" rows="2" maxlength="1000"
-                          placeholder="Rencana berikutnya atau hal yang perlu ditindaklanjuti"></textarea>
-              </div>
+          <label for="tindak_lanjut">Tindak lanjut</label>
+          <input id="tindak_lanjut" name="tindak_lanjut" type="text" maxlength="1000"
+                 placeholder="Rencana berikutnya">
 
-              <div class="stack">
-                <button class="btn btn--primary" type="submit" id="btn-simpan">Simpan entri</button>
-                <button class="btn btn--ghost" type="button" id="btn-batal" hidden>Batal mengubah</button>
-              </div>
-              <p class="hint" id="info-kunci" style="margin-top:10px">
-                Entri dapat diubah selama belum dikunci Admin.
-              </p>
-            </form>
+          <div class="stack" style="margin-top:14px">
+            <button class="btn btn--primary" type="submit" id="btn-simpan">Simpan entri</button>
+            <button class="btn btn--ghost" type="button" id="btn-batal" hidden>Batal mengubah</button>
           </div>
-        </details>
+          <p class="hint" id="info-kunci" style="margin-top:10px">
+            Entri dapat diubah selama belum dikunci Admin.
+          </p>
+        </form>
       </section>
 
-      <section class="buku__halaman" aria-label="Daftar entri">
-        <h2 class="buku__judul">Entri saya</h2>
-        <div class="row-actions" style="margin:-4px 0 12px">
+      <section class="rp" aria-label="Daftar entri">
+        <h1>Entri saya</h1>
+        <div class="row-actions" style="margin:-4px 0 10px">
           <button class="btn btn--secondary btn--small" type="button" id="btn-unduh">
-            Unduh log sheet (PDF)
+            PDF log sheet
           </button>
         </div>
         <ul class="list" id="daftar">
@@ -76,13 +63,9 @@
         </ul>
       </section>
     </div>
-
-    <p class="footer-note">
-      Draf tulisan disimpan otomatis di perangkat ini, sehingga tidak hilang bila sinyal terputus.
-    </p>
   </main>
 
-  <nav id="tabbar"></nav>
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/logbook.js"></script>
 </body>

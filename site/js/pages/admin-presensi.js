@@ -16,6 +16,7 @@ const el = {
   alert: $('#alert'),
   tabs: $('#tabs'),
   tabel: $('#tabel'),
+  papan: $('#papan-rekap'),
   aksiEkspor: $('#aksi-ekspor'),
   catatan: $('#catatan-rumus'),
   fProker: $('#f-proker'),
@@ -151,6 +152,28 @@ function renderRingkas() {
   } else {
     el.ringkas.textContent = `Periode ${tanggalPendek(APP.periodeMulai)} – ${tanggalPendek(APP.periodeSelesai)}`;
   }
+}
+
+function renderPapanHarian() {
+  const daftar = anggotaTampil();
+  const status = daftar.map((a) => state.peta.get(kunci(a.id, state.tanggal))?.status || '');
+  const h = { H: 0, I: 0, S: 0, A: 0, kosong: 0 };
+  status.forEach((v) => (v ? h[v]++ : h.kosong++));
+
+  el.papan.replaceChildren();
+  if (state.view !== 'harian') return;
+
+  const kepala = document.createElement('div');
+  kepala.className = 'rk rk--kepala';
+  kepala.innerHTML = '<i class="hh hh--nama">RINGKASAN</i>' +
+    ['H', 'I', 'S', 'A', 'BELUM'].map((x) => `<i class="hh">${x}</i>`).join('');
+  el.papan.appendChild(kepala);
+
+  const baris = document.createElement('div');
+  baris.className = 'rk';
+  baris.innerHTML = '<span style="color:#f4e6b0;font-size:12px">Semua proker</span>' +
+    [h.H, h.I, h.S, h.A, h.kosong].map((n) => `<i class="f">${n}</i>`).join('');
+  el.papan.appendChild(baris);
 }
 
 function renderHarian() {
@@ -374,6 +397,7 @@ function renderEkspor() {
 
 function render() {
   renderRingkas();
+  renderPapanHarian();
   if (state.view === 'harian') renderHarian();
   else if (state.view === 'mingguan') renderMingguan();
   else renderPeriode();

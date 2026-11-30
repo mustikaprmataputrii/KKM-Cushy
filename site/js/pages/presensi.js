@@ -11,10 +11,11 @@ import { unduhPresensiPribadi } from '../lib/export.js';
 
 
 const el = {
+  segment: $('#segment'),
   tanggal: $('#tanggal-hari-ini'),
   alert: $('#alert'),
   segment: $('#segment'),
-  tombol: () => $$('#segment .segment__btn'),
+  tombol: () => $$('#segment .sb'),
   catatan: $('#catatan'),
   catatanWajib: $('#catatan-wajib'),
   infoKunci: $('#info-kunci'),
@@ -133,7 +134,7 @@ function renderRiwayat() {
   const hariPertama = new Date(`${daftar[0]}T00:00:00Z`).getUTCDay();
   for (let i = 0; i < hariPertama; i++) {
     const kosong = document.createElement('span');
-    kosong.className = 'hari hari--luar';
+    kosong.className = 'c n';
     el.riwayat.appendChild(kosong);
   }
 
@@ -141,18 +142,18 @@ function renderRiwayat() {
     const baris = state.rows.get(t);
 
     const sel = document.createElement('span');
-    sel.className = 'hari';
-    if (baris) sel.classList.add(`c-${baris.status}`);
-    else sel.classList.add('hari--kosong');
-    if (t === state.hariIni) sel.classList.add('hari--ini');
+    sel.className = 'c';
+    if (baris) sel.classList.add(baris.status);
+    else sel.classList.add('n', 'kosong');
+    if (t === state.hariIni) sel.classList.add('now');
 
     const tgl = document.createElement('span');
-    tgl.className = 'hari__tgl';
+    tgl.className = 'tgl';
     tgl.textContent = String(Number(t.slice(8, 10)));
     sel.appendChild(tgl);
 
-    const status = document.createElement('span');
-    status.className = 'hari__status';
+    const status = document.createElement('b');
+    status.className = 'st';
     status.textContent = baris ? baris.status : '·';
     sel.appendChild(status);
 
@@ -169,7 +170,9 @@ function renderRiwayat() {
 function pilih(status) {
   state.dipilih = status;
   for (const b of el.tombol()) {
-    b.setAttribute('aria-pressed', String(b.dataset.status === status));
+    const aktif = b.dataset.status === status;
+    b.setAttribute('aria-pressed', String(aktif));
+    b.classList.toggle('on', aktif);
   }
   const wajib = status === 'I' || status === 'S';
   el.catatanWajib.textContent = wajib ? '(wajib untuk Izin/Sakit)' : '(opsional)';
@@ -228,7 +231,9 @@ function renderForm() {
   }
 
   for (const b of el.tombol()) {
-    b.setAttribute('aria-pressed', String(b.dataset.status === state.dipilih));
+    const aktif = b.dataset.status === state.dipilih;
+    b.setAttribute('aria-pressed', String(aktif));
+    b.classList.toggle('on', aktif);
   }
   const wajib = state.dipilih === 'I' || state.dipilih === 'S';
   el.catatanWajib.textContent = wajib ? '(wajib untuk Izin/Sakit)' : '(opsional)';
@@ -259,7 +264,7 @@ function hapusDraf() {
 
 /* ----------------------------- aksi ----------------------------- */
 el.segment.addEventListener('click', (e) => {
-  const btn = e.target.closest('.segment__btn');
+  const btn = e.target.closest('.sb');
   if (!btn || btn.disabled) return;
   pilih(btn.dataset.status);
 });

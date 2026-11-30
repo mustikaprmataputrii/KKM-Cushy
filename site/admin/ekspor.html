@@ -3,46 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#1A2D42">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#26323f">
   <meta name="robots" content="noindex, nofollow">
   <title>Ekspor · Admin KKM</title>
   <link rel="icon" href="/assets/icon-128.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-128.png">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
 
-  <main class="app page">
+  <main class="app page tema-ekspor">
     <div class="page__head">
-      <h1>Ekspor &amp; Cadangan</h1>
-      <p>Unduh data untuk arsip mingguan atau lampiran laporan.</p>
+      <h1 style="color:#f3e9d2">Ekspor dan Cadangan</h1>
+      <p id="ringkas">Mesin ketik kantor balai.</p>
     </div>
 
     <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
 
-    <section class="card">
-      <h2 class="card__title">Isi database saat ini</h2>
+    <div class="pp">
+      <span class="box" id="cap-waktu">Cadangan terakhir: belum</span>
+      <h2 style="margin-top:0;color:#1F3A5F">Isi database</h2>
       <div class="info-grid" id="ringkasan">
         <div><dt>Anggota</dt><dd>-</dd></div>
       </div>
-    </section>
 
-    <section class="card">
-      <h2 class="card__title">Cadangan lengkap</h2>
-      <p class="hint" style="margin-top:0">
-        Berisi 7 lembar: Anggota, Presensi, Logbook, Policy Brief, Rangkuman PB,
-        Checklist, dan Daftar Peserta. Simpan hasilnya di Google Drive setiap minggu.
-      </p>
-      <button class="btn btn--primary" type="button" id="btn-backup">
-        Ekspor seluruh data (Excel)
-      </button>
-    </section>
+      <hr style="border:0;border-top:1px dashed #b9a577;margin:16px 0">
 
-    <section class="card">
-      <h2 class="card__title">Dokumen siap cetak</h2>
       <div class="stack">
+        <button class="btn btn--primary" type="button" id="btn-backup">
+          Cadangkan semua (Excel)
+        </button>
         <button class="btn btn--secondary" type="button" id="btn-pdf-presensi">
           Rekap presensi periode (PDF)
         </button>
@@ -50,19 +43,21 @@
           Daftar anggota (PDF)
         </button>
       </div>
-      <p class="hint" style="margin-top:12px">
-        Untuk rekap mingguan bergaya lembar presensi cetak, buka menu
-        <strong>Presensi → Mingguan</strong> lalu tekan “PDF mingguan”.
-      </p>
-    </section>
 
-    <p class="footer-note">
+      <p class="hint" style="margin-top:12px">
+        Untuk rekap mingguan bergaya lembar presensi cetak, buka
+        Rekap Presensi lalu Mingguan.
+      </p>
+    </div>
+    <div class="tw"></div>
+
+    <p class="footer-note" style="border-color:#3b4a5c;color:#a9b6c2">
       Paket gratis Supabase tidak menyediakan cadangan otomatis.
       Ekspor mingguan adalah satu-satunya jaring pengaman data.
     </p>
-  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
-
   </main>
+
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/admin-ekspor.js"></script>
 </body>

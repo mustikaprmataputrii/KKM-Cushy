@@ -13,7 +13,6 @@ const el = {
   rSolusi: $('#r-solusi'),
   rPihak: $('#r-pihak'),
   rInfo: $('#r-info'),
-  panel: $('#panel-form'),
   judulForm: $('#judul-form'),
   form: $('#form-catatan'),
   tanggal: $('#tanggal'),
@@ -25,8 +24,8 @@ const el = {
   btnSimpan: $('#btn-simpan'),
   btnBatal: $('#btn-batal'),
   daftar: $('#daftar'),
-  jumlah: $('#jumlah'),
   btnUnduh: $('#btn-unduh'),
+  btnTambah: $('#btn-tambah'),
 };
 
 const state = {
@@ -102,59 +101,47 @@ function renderRangkuman() {
 
 function renderDaftar() {
   el.daftar.replaceChildren();
-  el.jumlah.textContent = String(state.catatan.length);
 
   if (!state.catatan.length) {
-    const li = document.createElement('li');
-    li.className = 'empty';
-    li.textContent = 'Belum ada catatan. Mulai catat temuan pertama tim Anda.';
-    el.daftar.appendChild(li);
+    const memo = document.createElement('div');
+    memo.className = 'nt';
+    const isi = document.createElement('p');
+    isi.className = 'nt__isi';
+    isi.textContent = 'Belum ada catatan. Tambahkan temuan pertama tim Anda.';
+    memo.appendChild(isi);
+    el.daftar.appendChild(memo);
     return;
   }
 
   for (const c of state.catatan) {
     const milikku = c.author_id === state.profil.id;
 
-    const li = document.createElement('li');
-    li.className = 'list__item';
-
-    const utama = document.createElement('div');
-    utama.className = 'list__main';
-
-    const tanggalEl = document.createElement('div');
-    tanggalEl.className = 'list__date';
-    tanggalEl.textContent = `${tanggalPendek(c.tanggal)} · ${c.author_name}`;
-    utama.appendChild(tanggalEl);
+    const memo = document.createElement('div');
+    memo.className = 'nt';
 
     if (c.judul_sementara) {
-      const j = document.createElement('div');
-      j.className = 'list__text';
-      j.style.fontWeight = '600';
-      j.textContent = c.judul_sementara;
-      utama.appendChild(j);
+      const judul = document.createElement('p');
+      judul.className = 'nt__judul';
+      judul.textContent = c.judul_sementara;
+      memo.appendChild(judul);
     }
 
-    const temuan = document.createElement('div');
-    temuan.className = 'list__text';
-    temuan.textContent = c.temuan;
-    utama.appendChild(temuan);
+    const isi = document.createElement('p');
+    isi.className = 'nt__isi';
+    isi.textContent = c.temuan;
+    memo.appendChild(isi);
 
-    if (c.sumber) {
-      const s = document.createElement('div');
-      s.className = 'list__note';
-      s.textContent = `Sumber: ${c.sumber}`;
-      utama.appendChild(s);
-    }
-    if (c.bukti) {
-      const b = document.createElement('div');
-      b.className = 'list__note';
-      b.textContent = `Bukti: ${c.bukti}`;
-      utama.appendChild(b);
-    }
+    const meta = document.createElement('p');
+    meta.className = 'nt__meta';
+    meta.textContent =
+      `${tanggalPendek(c.tanggal)} · ${c.author_name}` +
+      (c.sumber ? ` · sumber: ${c.sumber}` : '') +
+      (c.bukti ? ` · bukti: ${c.bukti}` : '');
+    memo.appendChild(meta);
 
     if (milikku) {
       const aksi = document.createElement('div');
-      aksi.className = 'row-actions';
+      aksi.className = 'nt__aksi';
 
       const ubah = document.createElement('button');
       ubah.type = 'button';
@@ -169,20 +156,10 @@ function renderDaftar() {
       hapus.addEventListener('click', () => hapusCatatan(c));
 
       aksi.append(ubah, hapus);
-      utama.appendChild(aksi);
+      memo.appendChild(aksi);
     }
 
-    const sisi = document.createElement('div');
-    sisi.className = 'list__side';
-    if (milikku) {
-      const b = document.createElement('span');
-      b.className = 'badge';
-      b.textContent = 'Milik saya';
-      sisi.appendChild(b);
-    }
-
-    li.append(utama, sisi);
-    el.daftar.appendChild(li);
+    el.daftar.appendChild(memo);
   }
 }
 
@@ -195,11 +172,12 @@ function resetForm() {
   el.judulForm.textContent = 'Tambah catatan';
   el.btnSimpan.textContent = 'Simpan catatan';
   el.btnBatal.hidden = true;
+  el.form.hidden = true;
 }
 
 function mulaiUbah(c) {
   state.editId = c.id;
-  el.panel.open = true;
+  el.form.hidden = false;
   el.tanggal.value = c.tanggal;
   el.judul.value = c.judul_sementara || '';
   el.temuan.value = c.temuan || '';
@@ -209,7 +187,7 @@ function mulaiUbah(c) {
   el.btnSimpan.textContent = 'Simpan perubahan';
   el.btnBatal.hidden = false;
   perbaruiLabelTanggal();
-  el.panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   el.temuan.focus();
 }
 
@@ -289,6 +267,13 @@ el.form.addEventListener('submit', async (e) => {
 el.btnBatal.addEventListener('click', () => {
   resetForm();
   clearAlert(el.alert);
+});
+
+el.btnTambah.addEventListener('click', () => {
+  el.form.hidden = false;
+  if (!state.editId) resetForm();
+  el.form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.temuan.focus();
 });
 
 el.tanggal.addEventListener('change', perbaruiLabelTanggal);

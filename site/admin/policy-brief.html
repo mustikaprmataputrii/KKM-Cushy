@@ -3,42 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#1A2D42">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1b1f26">
   <meta name="robots" content="noindex, nofollow">
   <title>Policy Brief · Admin KKM</title>
   <link rel="icon" href="/assets/icon-128.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-128.png">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
 
-  <main class="app page">
+  <main class="app page tema-brief">
     <div class="page__head">
-      <h1>Catatan Policy Brief</h1>
-      <p id="ringkas">Memuat…</p>
+      <h1>Kaset Policy Brief</h1>
+      <p id="ringkas">Klik kaset untuk memasukkannya ke komputer.</p>
     </div>
 
     <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
 
-    <div class="toolbar">
-      <div class="field">
-        <label for="f-proker">Program kerja</label>
-        <select id="f-proker"></select>
-      </div>
-    </div>
+    <div class="tp" id="tp"></div>
 
-    <section class="card">
+    <div class="term" id="tm">&gt; masukkan kaset ...</div>
+
+    <div class="card" style="margin-top:16px">
       <h2 class="card__title">Rangkuman kasar</h2>
       <form id="form-rangkuman" novalidate>
         <div class="field">
-          <label for="r-masalah">Masalah utama (2–3 poin)</label>
-          <textarea id="r-masalah" rows="3" maxlength="1500"></textarea>
+          <label for="r-masalah">Masalah utama</label>
+          <textarea id="r-masalah" rows="2" maxlength="1500"></textarea>
         </div>
         <div class="field">
           <label for="r-solusi">Ide solusi / rekomendasi</label>
-          <textarea id="r-solusi" rows="3" maxlength="1500"></textarea>
+          <textarea id="r-solusi" rows="2" maxlength="1500"></textarea>
         </div>
         <div class="field">
           <label for="r-pihak">Pihak yang dituju</label>
@@ -48,23 +46,16 @@
           Simpan rangkuman
         </button>
       </form>
-    </section>
-
-    <h2 class="section-title">Catatan tim <span class="badge" id="jumlah">0</span></h2>
-    <div class="row-actions" style="margin:-4px 0 10px">
-      <button class="btn btn--secondary btn--small" type="button" id="btn-unduh">
-        Unduh PDF proker ini
-      </button>
     </div>
 
-    <section class="card card--flat">
-      <ul class="list" id="daftar">
-        <li class="empty">Memuat…</li>
-      </ul>
-    </section>
-  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
-
+    <div class="row-actions" style="margin-top:14px">
+      <button class="btn btn--secondary" type="button" id="btn-unduh">
+        Ekspor gabungan PDF
+      </button>
+    </div>
   </main>
+
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/admin-policy-brief.js"></script>
 </body>

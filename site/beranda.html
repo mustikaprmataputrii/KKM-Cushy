@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#1A2D42">
+  <meta name="theme-color" content="#8ec5e8">
   <meta name="robots" content="noindex, nofollow">
   <title>Balai Desa Sumbersari · KKM</title>
   <link rel="icon" href="/assets/icon-128.png" type="image/png">
@@ -12,87 +12,78 @@
   <link rel="preload" href="/assets/fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/caveat-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body class="home">
   <header class="topbar" id="topbar"></header>
 
   <main class="balai">
-    <div class="langit" aria-hidden="true">
-      <span class="matahari"></span>
-      <span class="awan awan--1"></span>
-      <span class="awan awan--2"></span>
-      <span class="awan awan--3"></span>
-      <span class="bukit bukit--1"></span>
-      <span class="bukit bukit--2"></span>
+    <div class="rumah-ttl">
+      <h1>Selamat datang di Balai Desa Sumbersari</h1>
+      <div>Web Administrasi KKM · Ketuk pintu rumah untuk membuka menu</div>
     </div>
 
     <div class="balai__grid">
       <div id="alert" class="alert alert--error" role="alert" aria-live="polite"
            hidden style="grid-column:1/-1"></div>
 
-      <section class="papan-sisi papan-sisi--info" aria-label="Informasi hari ini">
-        <div class="papan-sisi__kertas">
-          <h2 class="papan__judul">Informasi hari ini</h2>
+      <section class="bd bd--kiri" aria-label="Papan informasi">
+        <div class="bp">
+          <h2>PAPAN INFORMASI</h2>
 
-          <div class="papan__baris">
-            <span class="papan__label">Presensi</span>
-            <span class="papan__nilai">
-              <span id="status-nilai">-</span>
-              <span class="badge" id="status-badge">-</span>
-            </span>
+          <div class="sn">
+            Presensi hari ini: <b id="status-nilai">-</b> <span id="status-badge"></span>
+            <small id="status-hari">-</small>
           </div>
 
-          <div class="papan__baris">
-            <span class="papan__label">Hari KKM</span>
-            <span class="papan__nilai" id="status-hari">-</span>
+          <div class="sn">
+            Logbook terakhir
+            <small id="nota-logbook">Belum ada</small>
           </div>
 
-          <div class="papan__baris" style="display:block">
-            <span class="papan__label">Logbook terakhir</span>
-            <span class="papan__tangan" id="nota-logbook">Belum ada</span>
+          <div class="sn" id="nota-admin" hidden>
+            Pantauan admin
+            <small id="nota-admin-teks">-</small>
           </div>
 
-          <div class="papan__baris" id="nota-admin" hidden style="display:block">
-            <span class="papan__label">Pantauan admin</span>
-            <span class="papan__tangan" id="nota-admin-teks">-</span>
-          </div>
+          <p class="hint" id="status-catatan" hidden style="color:#f3e9d2;font-size:11px;margin:0 0 8px"></p>
 
-          <p class="hint" id="status-catatan" hidden></p>
-          <p class="hint" id="status-info" hidden></p>
-
-          <a class="btn btn--small btn--secondary" href="/presensi.html" id="tautan-presensi">
+          <a class="btn btn--small btn--secondary" href="/presensi.html" id="tautan-presensi"
+             style="width:100%;background:#f7e27a;border-color:#c9a53a;color:#2b1a0e">
             Buka presensi
           </a>
         </div>
       </section>
 
-      <div class="rumah">
-        <span class="pohon pohon--kiri" aria-hidden="true"></span>
-        <span class="pohon pohon--kanan" aria-hidden="true"></span>
-
-        <div class="rumah__atap" aria-hidden="true"></div>
-        <div class="rumah__dinding">
-          <span class="rumah__jendela" aria-hidden="true"></span>
-          <button class="rumah__pintu" id="pintu" type="button"
+      <div class="house">
+        <div class="house__roof" aria-hidden="true"></div>
+        <div class="house__wall">
+          <span class="house__window" aria-hidden="true"></span>
+          <button class="house__door" id="pintu" type="button"
                   aria-label="Buka menu balai" aria-expanded="false"
-                  aria-controls="laci"></button>
-          <span class="rumah__jendela" aria-hidden="true"></span>
+                  aria-controls="menu-papan"></button>
+          <span class="house__window" aria-hidden="true"></span>
         </div>
-        <div class="pagar" aria-hidden="true"></div>
-        <p class="rumah__hint">Ketuk pintu untuk membuka menu</p>
+        <div class="house__ground" aria-hidden="true"></div>
+        <p class="house__hint">Ketuk pintu untuk membuka menu</p>
       </div>
 
-      <section class="papan-sisi papan-sisi--identitas" aria-label="Identitas peserta">
-        <div class="papan-sisi__kertas">
-          <h2 class="papan__judul">Identitas</h2>
-          <p class="papan__nama" id="nama-papan">-</p>
-          <dl class="papan__data">
-            <div><dt>NIM</dt><dd id="d-nim">-</dd></div>
-            <div><dt>Program studi</dt><dd id="d-prodi">-</dd></div>
-            <div><dt>Divisi</dt><dd id="d-divisi">-</dd></div>
-            <div><dt>Proker</dt><dd id="d-proker">-</dd></div>
-            <div><dt>Peran</dt><dd id="d-peran">-</dd></div>
-          </dl>
+      <section class="bd bd--kanan" aria-label="Papan identitas">
+        <div class="bp">
+          <h2>IDENTITAS</h2>
+          <div class="sn">
+            <span class="lbl">Nama</span><br>
+            <b id="nama-papan">-</b>
+          </div>
+          <div class="sn">
+            <span class="lbl">NIM</span> <b id="d-nim">-</b><br>
+            <span class="lbl">Prodi</span> <b id="d-prodi">-</b>
+          </div>
+          <div class="sn">
+            <span class="lbl">Divisi</span> <b id="d-divisi">-</b><br>
+            <span class="lbl">Proker</span> <b id="d-proker">-</b><br>
+            <span class="lbl">Peran</span> <b id="d-peran">-</b>
+          </div>
         </div>
       </section>
     </div>

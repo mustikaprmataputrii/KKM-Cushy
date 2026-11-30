@@ -10,14 +10,13 @@ import { pasangShell } from '../shell.js';
 const el = {
   ringkas: $('#ringkas'),
   alert: $('#alert'),
-  fProker: $('#f-proker'),
   formR: $('#form-rangkuman'),
   rMasalah: $('#r-masalah'),
   rSolusi: $('#r-solusi'),
   rPihak: $('#r-pihak'),
   btnSimpanR: $('#btn-simpan-rangkuman'),
-  daftar: $('#daftar'),
-  jumlah: $('#jumlah'),
+  daftar: $('#tp'),
+  term: $('#tm'),
   btnUnduh: $('#btn-unduh'),
 };
 
@@ -30,15 +29,8 @@ const state = {
 async function muatProker() {
   const { data, error } = await supabase.from('ref_proker').select('nama').order('urutan');
   if (error) throw error;
-  el.fProker.replaceChildren();
-  for (const r of data || []) {
-    const o = document.createElement('option');
-    o.value = r.nama;
-    o.textContent = r.nama;
-    el.fProker.appendChild(o);
-  }
-  state.proker = data?.[0]?.nama || '';
-  el.fProker.value = state.proker;
+  state.semuaProker = (data || []).map((r) => r.nama);
+  state.proker = state.semuaProker[0] || '';
 }
 
 async function muatCatatan() {
@@ -61,59 +53,45 @@ async function muatRangkuman() {
 function render() {
   const n = state.catatan.length;
   const penulis = new Set(state.catatan.map((c) => c.author_name)).size;
-  el.jumlah.textContent = String(n);
-  el.ringkas.textContent = `${state.proker} · ${n} catatan dari ${penulis} penulis`;
+  el.ringkas.textContent =
+    `Klik kaset untuk memasukkannya ke komputer · ${n} catatan dari ${penulis} penulis`;
 
   el.daftar.replaceChildren();
-  if (!n) {
-    const li = document.createElement('li');
-    li.className = 'empty';
-    li.textContent = 'Belum ada catatan untuk proker ini.';
-    el.daftar.appendChild(li);
-    return;
+  for (const nama of state.semuaProker || []) {
+    const k = document.createElement('button');
+    k.type = 'button';
+    k.className = 'cas' + (nama === state.proker ? ' in' : '');
+    k.innerHTML = `<div>${nama}</div>POLICY BRIEF`;
+    k.addEventListener('click', async () => {
+      state.proker = nama;
+      await muatSemua();
+      el.term.textContent = `> ${nama}\n\n` + (state.catatan.length
+        ? state.catatan.map((c) => `${c.tanggal} · ${c.author_name}\n  ${c.temuan}`).join('\n\n')
+        : 'Belum ada catatan.');
+    });
+    el.daftar.appendChild(k);
   }
 
-  for (const c of state.catatan.slice().reverse()) {
-    const li = document.createElement('li');
-    li.className = 'list__item';
-
-    const utama = document.createElement('div');
-    utama.className = 'list__main';
-
-    const tgl = document.createElement('div');
-    tgl.className = 'list__date';
-    tgl.textContent = `${tanggalPendek(c.tanggal)} · ${c.author_name}`;
-    utama.appendChild(tgl);
-
-    if (c.judul_sementara) {
-      const j = document.createElement('div');
-      j.className = 'list__text';
-      j.style.fontWeight = '600';
-      j.textContent = c.judul_sementara;
-      utama.appendChild(j);
-    }
-
-    const temuan = document.createElement('div');
-    temuan.className = 'list__text';
-    temuan.textContent = c.temuan;
-    utama.appendChild(temuan);
-
-    if (c.sumber) {
-      const s = document.createElement('div');
-      s.className = 'list__note';
-      s.textContent = `Sumber: ${c.sumber}`;
-      utama.appendChild(s);
-    }
-    if (c.bukti) {
-      const b = document.createElement('div');
-      b.className = 'list__note';
-      b.textContent = `Bukti: ${c.bukti}`;
-      utama.appendChild(b);
-    }
-
-    li.appendChild(utama);
-    el.daftar.appendChild(li);
-  }
+  const kaset = document.createElement('button');
+  kaset.type = 'button';
+  kaset.className = 'cas';
+  kaset.dataset.i = '0';
+  kaset.innerHTML = `<div>${state.proker}</div>POLICY BRIEF`;
+  kaset.addEventListener('click', () => {
+    el.daftar.querySelectorAll('.cas').forEach((x) => x.classList.toggle('in', x === kaset));
+    el.term.textContent = 'MEMBACA KASET ...';
+    setTimeout(() => {
+      const daftar = state.catatan.slice().reverse().map((c) => {
+        const judul = c.judul_sementara ? `[${c.judul_sementara}] ` : '';
+        return `${c.tanggal} · ${c.author_name}\n  ${judul}${c.temuan}` +
+          (c.sumber ? `\n  sumber: ${c.sumber}` : '') +
+          (c.bukti ? `\n  bukti: ${c.bukti}` : '');
+      });
+      el.term.textContent = `> ${state.proker}\n\n` +
+        (daftar.length ? daftar.join('\n\n') : 'Belum ada catatan untuk proker ini.');
+    }, 700);
+  });
+  el.daftar.querySelector('.cas')?.remove();
 }
 
 async function muatSemua() {
@@ -122,15 +100,6 @@ async function muatSemua() {
   render();
 }
 
-el.fProker.addEventListener('change', async () => {
-  state.proker = el.fProker.value;
-  clearAlert(el.alert);
-  try {
-    await muatSemua();
-  } catch {
-    setAlert(el.alert, 'error', 'Data proker ini gagal dimuat.');
-  }
-});
 
 el.formR.addEventListener('submit', async (e) => {
   e.preventDefault();

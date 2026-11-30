@@ -11,8 +11,6 @@ import { unduhLogSheet } from '../lib/export.js';
 
 const el = {
   form: $('#form-logbook'),
-  panel: $('#panel-form'),
-  judulForm: $('#judul-form'),
   tanggal: $('#tanggal'),
   tanggalTeks: $('#tanggal-teks'),
   kegiatan: $('#kegiatan'),
@@ -206,7 +204,6 @@ function resetForm() {
   el.form.reset();
   el.tanggal.value = '';
   aturBatasTanggal();
-  el.judulForm.textContent = 'Tambah entri';
   el.btnSimpan.textContent = 'Simpan entri';
   el.btnBatal.hidden = true;
   el.infoKunci.textContent = 'Entri dapat diubah selama belum dikunci Admin.';
@@ -215,12 +212,10 @@ function resetForm() {
 
 function mulaiUbah(entri) {
   state.editId = entri.id;
-  el.panel.open = true;
   el.tanggal.value = entri.tanggal;
   el.kegiatan.value = entri.kegiatan || '';
   el.hasil.value = entri.hasil || '';
   el.tindak.value = entri.tindak_lanjut || '';
-  el.judulForm.textContent = 'Ubah entri';
   el.btnSimpan.textContent = 'Simpan perubahan';
   el.btnBatal.hidden = false;
   perbaruiTanggalTeks();

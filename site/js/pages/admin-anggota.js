@@ -8,8 +8,6 @@ import { pasangShell } from '../shell.js';
 const el = {
   ringkas: $('#ringkas'),
   alert: $('#alert'),
-  daftar: $('#daftar'),
-  tabs: $('#tabs'),
   dlg: $('#dlg-ubah'),
   dlgNama: $('#dlg-nama'),
   form: $('#form-ubah'),
@@ -22,13 +20,17 @@ const el = {
   cAktif: $('#c-aktif'),
   cNonaktif: $('#c-nonaktif'),
   cBelum: $('#c-belum'),
+  lPending: $('#laci-pending'),
+  lAktif: $('#laci-aktif'),
+  lNonaktif: $('#laci-nonaktif'),
+  lBelum: $('#laci-belum'),
 };
 
 const state = {
   profil: [],
   peserta: [],
-  tab: 'pending',
   ubahId: null,
+  edit: null,
 };
 
 /* ----------------------------- muat ----------------------------- */
@@ -97,99 +99,87 @@ function tombol(label, kelas, onClick) {
   return b;
 }
 
-function kartu(data, aksi, statusBadge) {
-  const li = document.createElement('li');
-  li.className = 'list__item';
+function kartu(data, aksi, catatan) {
+  const crd = document.createElement('div');
+  crd.className = 'crd';
 
-  const utama = document.createElement('div');
-  utama.className = 'list__main';
+  const nama = document.createElement('strong');
+  nama.textContent = data.nama;
+  crd.appendChild(nama);
 
-  const nama = document.createElement('div');
-  nama.className = 'list__text';
-  nama.textContent = data.full_name || data.nama || '(tanpa nama)';
-  utama.appendChild(nama);
-
-  const meta = document.createElement('div');
-  meta.className = 'list__note';
-  meta.textContent = `${data.nim} · ${data.prodi || '-'} · ${data.divisi || '-'} · ${data.proker || '-'}`;
-  utama.appendChild(meta);
+  const ket = document.createElement('div');
+  ket.style.fontSize = '12px';
+  ket.style.marginTop = '2px';
+  ket.textContent = catatan;
+  crd.appendChild(ket);
 
   if (aksi.length) {
     const baris = document.createElement('div');
     baris.className = 'row-actions';
     aksi.forEach((b) => baris.appendChild(b));
-    utama.appendChild(baris);
+    crd.appendChild(baris);
   }
 
-  const sisi = document.createElement('div');
-  sisi.className = 'list__side';
-  const badge = document.createElement('span');
-  badge.className = statusBadge.kelas;
-  badge.textContent = statusBadge.teks;
-  sisi.appendChild(badge);
+  return crd;
+}
 
-  li.append(utama, sisi);
-  return li;
+function isiLaci(host, daftar, pesanKosong) {
+  host.replaceChildren();
+  if (!daftar.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.style.width = '100%';
+    p.textContent = pesanKosong;
+    host.appendChild(p);
+    return;
+  }
+  daftar.forEach((k) => host.appendChild(k));
 }
 
 function render() {
   hitung();
-  el.daftar.replaceChildren();
+  const p = state.profil;
 
-  if (state.tab === 'belum') {
-    const belum = state.peserta.filter((x) => !x.sudah_daftar);
-    if (!belum.length) {
-      const li = document.createElement('li');
-      li.className = 'empty';
-      li.textContent = 'Semua 15 peserta sudah memiliki akun.';
-      el.daftar.appendChild(li);
-      return;
-    }
-    for (const p of belum) {
-      el.daftar.appendChild(kartu(
-        { nama: p.nama, nim: p.nim, prodi: p.prodi, divisi: p.divisi, proker: p.proker },
-        [tombol('Salin email', 'btn--secondary', () => salin(`${p.nim}@student.uin-malang.ac.id`))],
-        { kelas: 'badge badge--warn', teks: 'Belum daftar' },
-      ));
-    }
-    return;
-  }
+  const pending = p.filter((x) => x.status === 'pending').map((x) => kartu(
+    { nama: x.full_name },
+    [
+      tombol('Setujui', 'btn--primary', () => ubahStatus(x, 'aktif', 'Akun disetujui.')),
+      tombol('Tolak', 'btn--danger', () => ubahStatus(x, 'nonaktif', 'Akun ditolak.')),
+      ...(x.role === 'admin' ? [] : [tombol('Ubah', 'btn--secondary', () => bukaUbah(x))]),
+    ],
+    `${x.nim} · ${x.proker || '-'}`,
+  ));
 
-  const daftar = state.profil.filter((x) => x.status === state.tab);
-  if (!daftar.length) {
-    const li = document.createElement('li');
-    li.className = 'empty';
-    li.textContent = state.tab === 'pending'
-      ? 'Tidak ada akun yang menunggu persetujuan.'
-      : 'Tidak ada data pada kategori ini.';
-    el.daftar.appendChild(li);
-    return;
-  }
+  const aktif = p.filter((x) => x.status === 'aktif').map((x) => kartu(
+    { nama: x.full_name },
+    [
+      ...(x.role === 'admin' ? [] : [
+        tombol('Nonaktifkan', 'btn--ghost', () => ubahStatus(x, 'nonaktif', 'Akun dinonaktifkan.')),
+        tombol('Ubah', 'btn--secondary', () => bukaUbah(x)),
+      ]),
+    ],
+    `${x.nim} · ${x.proker || '-'}${x.role === 'admin' ? ' · Admin' : ''}`,
+  ));
 
-  for (const p of daftar) {
-    const aksi = [];
-    if (p.status === 'pending') {
-      aksi.push(tombol('Setujui', 'btn--primary', () => ubahStatus(p, 'aktif', 'Akun disetujui.')));
-      aksi.push(tombol('Tolak', 'btn--danger', () => ubahStatus(p, 'nonaktif', 'Akun ditolak.')));
-    } else if (p.status === 'aktif') {
-      aksi.push(tombol('Nonaktifkan', 'btn--ghost', () => ubahStatus(p, 'nonaktif', 'Akun dinonaktifkan.')));
-    } else {
-      aksi.push(tombol('Aktifkan', 'btn--secondary', () => ubahStatus(p, 'aktif', 'Akun diaktifkan kembali.')));
-    }
-    if (p.role !== 'admin') {
-      aksi.push(tombol('Ubah data', 'btn--secondary', () => bukaUbah(p)));
-    }
+  const nonaktif = p.filter((x) => x.status === 'nonaktif').map((x) => kartu(
+    { nama: x.full_name },
+    [tombol('Aktifkan', 'btn--secondary', () => ubahStatus(x, 'aktif', 'Akun diaktifkan kembali.'))],
+    `${x.nim} · ${x.proker || '-'}`,
+  ));
 
-    const badge = p.role === 'admin'
-      ? { kelas: 'badge badge--ok', teks: 'Admin' }
-      : p.status === 'pending'
-        ? { kelas: 'badge badge--warn', teks: 'Menunggu' }
-        : p.status === 'aktif'
-          ? { kelas: 'badge', teks: 'Aktif' }
-          : { kelas: 'badge badge--danger', teks: 'Nonaktif' };
+  const belum = state.peserta.filter((x) => !x.sudah_daftar).map((x) => kartu(
+    { nama: x.nama },
+    [
+      tombol('Salin email', 'btn--secondary',
+        () => salin(`${x.nim}@student.uin-malang.ac.id`)),
+    ],
+    `${x.nim} · ${x.divisi} · ${x.proker}`,
+  ));
 
-    el.daftar.appendChild(kartu(p, aksi, badge));
-  }
+  isiLaci(el.lPending, pending, 'Tidak ada akun yang menunggu persetujuan.');
+  isiLaci(el.lAktif, aktif, 'Belum ada akun aktif.');
+  isiLaci(el.lNonaktif, nonaktif, 'Tidak ada akun nonaktif.');
+  isiLaci(el.lBelum, belum, 'Semua 15 peserta sudah memiliki akun.');
 }
 
 /* ----------------------------- aksi ----------------------------- */
@@ -246,14 +236,6 @@ el.form.addEventListener('submit', async (e) => {
 });
 
 el.dlgBatal.addEventListener('click', () => el.dlg.close());
-
-el.tabs.addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-tab]');
-  if (!b) return;
-  state.tab = b.dataset.tab;
-  $$('#tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-  render();
-});
 
 /* ----------------------------- mulai ----------------------------- */
 (async () => {

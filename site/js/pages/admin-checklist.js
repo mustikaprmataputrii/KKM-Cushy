@@ -11,7 +11,6 @@ const el = {
   ringkas: $('#ringkas'),
   alert: $('#alert'),
   tabs: $('#tabs'),
-  kartuKelompok: $('#kartu-kelompok'),
   kartuAnggota: $('#kartu-anggota'),
   daftarKelompok: $('#daftar-kelompok'),
   daftarAnggota: $('#daftar-anggota'),
@@ -74,6 +73,7 @@ function barisCek(b, { tampilkanNama = false, nama = '' } = {}) {
   const div = document.createElement('div');
   div.className = 'checkrow';
   div.dataset.sudah = b.sudah ? '1' : '0';
+  div.style.borderBottom = '1px solid #d9c79c';
 
   const cb = document.createElement('input');
   cb.type = 'checkbox';
@@ -85,11 +85,15 @@ function barisCek(b, { tampilkanNama = false, nama = '' } = {}) {
 
   const namaEl = document.createElement('div');
   namaEl.className = 'checkrow__nama';
-  namaEl.textContent = tampilkanNama && nama ? `${nama} · ${labelJenis(b.jenis)}` : labelJenis(b.jenis);
+  namaEl.style.color = '#3b2a1d';
+  namaEl.textContent = tampilkanNama && nama
+    ? `${nama} - ${labelJenis(b.jenis)}`
+    : labelJenis(b.jenis);
   utama.appendChild(namaEl);
 
   const ket = document.createElement('div');
   ket.className = 'checkrow__ket';
+  ket.style.color = '#6b5a3e';
   ket.textContent = b.keterangan || '';
   utama.appendChild(ket);
 
@@ -151,7 +155,65 @@ function renderKelompok() {
     el.daftarKelompok.appendChild(p);
     return;
   }
-  for (const b of baris) el.daftarKelompok.appendChild(barisCek(b));
+
+  for (const b of baris) {
+    const amplop = document.createElement('div');
+    amplop.className = 'en';
+
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = Boolean(b.sudah);
+    cb.setAttribute('aria-label', `Tandai ${labelJenis(b.jenis)}`);
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(` ${labelJenis(b.jenis)}`));
+
+    const cap = document.createElement('span');
+    cap.className = 'st';
+    cap.textContent = 'SUDAH';
+
+    const tanggal = document.createElement('input');
+    tanggal.type = 'date';
+    tanggal.value = b.tanggal_serah || '';
+    tanggal.setAttribute('aria-label', 'Tanggal serah');
+    tanggal.style.marginTop = '10px';
+    tanggal.style.width = '100%';
+    tanggal.style.background = '#fffdf7';
+    tanggal.style.border = '1px solid #b9a577';
+    tanggal.style.padding = '6px';
+
+    cb.addEventListener('change', async () => {
+      cb.disabled = true;
+      const data = {
+        sudah: cb.checked,
+        tanggal_serah: cb.checked ? (tanggal.value || null) : null,
+      };
+      const { error } = await supabase.from('tagihan_checklist').update(data).eq('id', b.id);
+      cb.disabled = false;
+      if (error) {
+        cb.checked = Boolean(b.sudah);
+        setAlert(el.alert, 'error', 'Perubahan gagal disimpan.');
+        return;
+      }
+      Object.assign(b, data);
+      renderRingkas();
+      setAlert(el.alert, 'ok', cb.checked ? 'Ditandai sudah.' : 'Ditandai belum.');
+    });
+
+    tanggal.addEventListener('change', async () => {
+      if (!cb.checked) return;
+      const { error } = await supabase.from('tagihan_checklist')
+        .update({ tanggal_serah: tanggal.value || null }).eq('id', b.id);
+      if (error) {
+        setAlert(el.alert, 'error', 'Tanggal serah gagal disimpan.');
+        return;
+      }
+      b.tanggal_serah = tanggal.value || null;
+    });
+
+    amplop.append(label, cap, tanggal);
+    el.daftarKelompok.appendChild(amplop);
+  }
 }
 
 function renderAnggota() {
@@ -231,11 +293,9 @@ function renderEkspor() {
 function render() {
   renderRingkas();
   if (state.tab === 'kelompok') {
-    el.kartuKelompok.hidden = false;
     el.kartuAnggota.hidden = true;
     renderKelompok();
   } else {
-    el.kartuKelompok.hidden = true;
     el.kartuAnggota.hidden = false;
     renderAnggota();
   }

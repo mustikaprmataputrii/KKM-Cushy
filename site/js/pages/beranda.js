@@ -1,7 +1,7 @@
 import { supabase } from '../supabase.js';
 import { requireAktif } from '../guard.js';
 import {
-  $, setAlert, setBusy, hariIniWIB, tanggalPendek, LABEL_STATUS, badgeStatus,
+  $, setAlert, setBusy, hariIniWIB, tanggalPendek, LABEL_STATUS,
 } from '../ui.js';
 import { pasangShell } from '../shell.js';
 import { APP } from '../config.js';
@@ -12,7 +12,6 @@ const el = {
   statusBadge: $('#status-badge'),
   statusHari: $('#status-hari'),
   statusCatatan: $('#status-catatan'),
-  statusInfo: $('#status-info'),
   tautanPresensi: $('#tautan-presensi'),
   namaPapan: $('#nama-papan'),
   nim: $('#d-nim'),
@@ -96,17 +95,13 @@ function geser(iso, delta) {
 
   if (!dalamPeriode) {
     el.statusNilai.textContent = 'Di luar periode';
-    el.statusBadge.className = 'badge';
-    el.statusBadge.textContent = 'Tutup';
-    el.statusHari.textContent = '-';
-    el.statusInfo.hidden = false;
-    el.statusInfo.textContent =
-      `Presensi dibuka ${tanggalPendek(APP.periodeMulai)} sampai ${tanggalPendek(APP.periodeSelesai)}.`;
+    el.statusBadge.textContent = '';
+    el.statusHari.textContent =
+      `Dibuka ${tanggalPendek(APP.periodeMulai)}`;
     el.tautanPresensi.hidden = true;
   } else {
     const hariKe = selisihHari(APP.periodeMulai, hariIni) + 1;
-    el.statusHari.textContent = `ke-${hariKe} dari 41`;
-    el.statusInfo.hidden = true;
+    el.statusHari.textContent = `Hari ke-${hariKe} dari 41`;
 
     try {
       const { data, error } = await supabase
@@ -120,8 +115,7 @@ function geser(iso, delta) {
       if (data) {
         const baris = Array.isArray(data) ? data[0] : data;
         el.statusNilai.textContent = LABEL_STATUS[baris.status] || baris.status;
-        el.statusBadge.className = badgeStatus(baris.status);
-        el.statusBadge.textContent = baris.status;
+        el.statusBadge.textContent = `(${baris.status})`;
         el.tautanPresensi.textContent = 'Ubah presensi hari ini';
         if (baris.catatan) {
           el.statusCatatan.hidden = false;
@@ -133,15 +127,13 @@ function geser(iso, delta) {
             'Status Alpa ditetapkan Admin dan tidak dapat diubah sendiri.';
         }
       } else {
-        el.statusNilai.textContent = 'Belum diisi';
-        el.statusBadge.className = 'badge badge--warn';
-        el.statusBadge.textContent = 'Belum';
+        el.statusNilai.textContent = 'belum';
+        el.statusBadge.textContent = '';
         el.tautanPresensi.textContent = 'Isi presensi sekarang';
       }
     } catch {
-      el.statusNilai.textContent = 'Gagal dimuat';
-      el.statusBadge.className = 'badge';
-      el.statusBadge.textContent = '-';
+      el.statusNilai.textContent = 'gagal dimuat';
+      el.statusBadge.textContent = '';
       setAlert(el.alert, 'error',
         'Data presensi hari ini tidak dapat dimuat. Periksa sinyal lalu muat ulang halaman.');
     }

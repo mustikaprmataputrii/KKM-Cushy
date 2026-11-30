@@ -10,13 +10,14 @@
   <link rel="icon" href="/assets/icon-128.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-128.png">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
 
-  <main class="app page">
+  <main class="app page tema-tagihan">
     <div class="page__head">
-      <h1>Checklist Tagihan</h1>
+      <h1>Kotak Surat Tagihan</h1>
       <p id="ringkas">Memuat…</p>
     </div>
 
@@ -27,27 +28,24 @@
       <button role="tab" data-tab="anggota" aria-selected="false">Per anggota</button>
     </div>
 
-    <section class="card" id="kartu-kelompok">
-      <h2 class="card__title">Dokumen kelompok</h2>
-      <div id="daftar-kelompok"></div>
-    </section>
+    <div class="env" id="daftar-kelompok"></div>
 
-    <section class="card" id="kartu-anggota" hidden>
-      <h2 class="card__title">Rekap per anggota</h2>
-      <p class="hint" style="margin-top:0">
-        Tandai bila dokumen sudah dikumpulkan. Tanggal serah opsional.
-      </p>
-      <div id="daftar-anggota"></div>
-    </section>
+    <div id="kartu-anggota" hidden>
+      <div class="card" style="background:#f4ead0;border-color:#b9a577">
+        <h2 class="card__title">Rekap per anggota</h2>
+        <p class="hint" style="margin-top:0">Tandai bila dokumen sudah dikumpulkan.</p>
+        <div id="daftar-anggota"></div>
+      </div>
+    </div>
 
     <div class="row-actions" id="aksi-ekspor" style="margin-top:14px"></div>
 
-    <p class="footer-note">
+    <p class="footer-note" style="border-color:#b9a577;color:#5b4a2e">
       Hanya Admin yang dapat melihat dan mengubah checklist ini.
     </p>
-  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
-
   </main>
+
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/admin-checklist.js"></script>
 </body>

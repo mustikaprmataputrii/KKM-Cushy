@@ -10,60 +10,64 @@
   <link rel="icon" href="/assets/icon-128.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-128.png">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
 
-  <main class="app page">
-    <div class="page__head">
-      <h1>Anggota</h1>
-      <p id="ringkas">Memuat data…</p>
+  <main class="app page tema-anggota">
+    <div class="cat">
+      <h1>Katalog Anggota</h1>
+      <p style="color:#d9c79c;margin-top:-6px" id="ringkas">Memuat…</p>
+
+      <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+      <details name="laci" open>
+        <summary>Laci Menunggu <span class="badge" id="c-pending">0</span></summary>
+        <div class="cd" id="laci-pending"><p class="empty">Memuat…</p></div>
+      </details>
+
+      <details name="laci">
+        <summary>Laci Aktif <span class="badge" id="c-aktif">0</span></summary>
+        <div class="cd" id="laci-aktif"><p class="empty">Memuat…</p></div>
+      </details>
+
+      <details name="laci">
+        <summary>Laci Nonaktif <span class="badge" id="c-nonaktif">0</span></summary>
+        <div class="cd" id="laci-nonaktif"><p class="empty">Memuat…</p></div>
+      </details>
+
+      <details name="laci">
+        <summary>Belum Mendaftar <span class="badge" id="c-belum">0</span></summary>
+        <div class="cd" id="laci-belum"><p class="empty">Memuat…</p></div>
+      </details>
     </div>
 
-    <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
-
-    <div class="tabs" id="tabs" role="tablist" aria-label="Status akun">
-      <button role="tab" data-tab="pending" aria-selected="true">Menunggu <span class="badge" id="c-pending">0</span></button>
-      <button role="tab" data-tab="aktif" aria-selected="false">Aktif <span class="badge" id="c-aktif">0</span></button>
-      <button role="tab" data-tab="nonaktif" aria-selected="false">Nonaktif <span class="badge" id="c-nonaktif">0</span></button>
-      <button role="tab" data-tab="belum" aria-selected="false">Belum daftar <span class="badge" id="c-belum">0</span></button>
-    </div>
-
-    <section class="card card--flat">
-      <ul class="list" id="daftar">
-        <li class="empty">Memuat…</li>
-      </ul>
-    </section>
-
-    <p class="footer-note">
-      Menyetujui akun otomatis membuat 5 baris checklist tagihan untuk anggota tersebut.
-    </p>
-  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
-
+    <dialog id="dlg-ubah" class="dialog-wide">
+      <h2>Ubah data anggota</h2>
+      <p id="dlg-nama" style="margin-bottom:12px">-</p>
+      <form id="form-ubah" novalidate>
+        <div class="field">
+          <label for="f-prodi">Program studi</label>
+          <select id="f-prodi"></select>
+        </div>
+        <div class="field">
+          <label for="f-divisi">Divisi</label>
+          <select id="f-divisi"></select>
+        </div>
+        <div class="field">
+          <label for="f-proker">Proker</label>
+          <select id="f-proker"></select>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn--ghost" id="dlg-batal">Batal</button>
+          <button type="submit" class="btn btn--primary" id="dlg-simpan">Simpan</button>
+        </div>
+      </form>
+    </dialog>
   </main>
 
-  <dialog id="dlg-ubah" class="dialog-wide">
-    <h2>Ubah data anggota</h2>
-    <p id="dlg-nama" style="margin-bottom:12px">-</p>
-    <form id="form-ubah" novalidate>
-      <div class="field">
-        <label for="f-prodi">Program studi</label>
-        <select id="f-prodi"></select>
-      </div>
-      <div class="field">
-        <label for="f-divisi">Divisi</label>
-        <select id="f-divisi"></select>
-      </div>
-      <div class="field">
-        <label for="f-proker">Proker</label>
-        <select id="f-proker"></select>
-      </div>
-      <div class="dialog-actions">
-        <button type="button" class="btn btn--ghost" id="dlg-batal">Batal</button>
-        <button type="submit" class="btn btn--primary" id="dlg-simpan">Simpan</button>
-      </div>
-    </form>
-  </dialog>
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/admin-anggota.js"></script>
 </body>

@@ -3,34 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#1A2D42">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#2a1d14">
   <meta name="robots" content="noindex, nofollow">
   <title>Logbook Anggota · Admin KKM</title>
   <link rel="icon" href="/assets/icon-128.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-128.png">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
 
-  <main class="app page">
+  <main class="app page tema-lbanggota">
     <div class="page__head">
-      <h1>Logbook Anggota</h1>
-      <p id="ringkas">Memuat…</p>
+      <h1 style="color:#f3e9d2">Rak Logbook</h1>
+      <p style="color:#d9c79c" id="ringkas">Memuat…</p>
     </div>
 
     <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
 
     <div class="toolbar">
       <div class="field">
-        <label for="f-anggota">Anggota</label>
-        <select id="f-anggota">
-          <option value="">Semua anggota</option>
-        </select>
+        <label for="f-anggota" style="color:#d9c79c">Anggota</label>
+        <select id="f-anggota"><option value="">Semua anggota</option></select>
       </div>
-      <div class="field" id="wrap-periode">
-        <label for="f-hari">Tampilkan</label>
+      <div class="field">
+        <label for="f-hari" style="color:#d9c79c">Tampilkan</label>
         <select id="f-hari">
           <option value="7">7 hari terakhir</option>
           <option value="14">14 hari terakhir</option>
@@ -40,32 +39,24 @@
       </div>
     </div>
 
-    <div class="stat-row" id="stat"></div>
+    <div class="shf">
+      <div class="row" id="rw"></div>
+    </div>
 
-    <section class="card">
-      <h2 class="card__title">Belum mengisi</h2>
-      <p class="hint" id="kosong-info" style="margin-top:0">-</p>
-      <ul class="list" id="kosong">
+    <div class="bawah">
+      <p class="hint" style="color:#d9c79c">Buku pudar = belum mengisi pada rentang ini.</p>
+      <div class="row-actions" id="aksi-ekspor"></div>
+    </div>
+
+    <section class="card" style="margin-top:16px;background:#3b2a1d;border-color:#6b4226">
+      <h2 class="card__title" style="color:#e9b949;border-bottom-color:#6b4226">Entri terbaru</h2>
+      <ul class="list" id="daftar" style="color:#f3e9d2">
         <li class="empty">Memuat…</li>
       </ul>
     </section>
-
-
-    <h2 class="section-title">Entri logbook</h2>
-    <section class="card card--flat">
-      <ul class="list" id="daftar">
-        <li class="empty">Memuat…</li>
-      </ul>
-    </section>
-
-    <div class="row-actions" id="aksi-ekspor" style="margin-top:14px"></div>
-
-    <p class="footer-note">
-      Kunci logbook setelah DPL mengesahkan. Entri terkunci tidak dapat diubah anggota.
-    </p>
-  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
-
   </main>
+
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/admin-logbook.js"></script>
 </body>

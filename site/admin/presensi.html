@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#1A2D42">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#15181c">
   <meta name="robots" content="noindex, nofollow">
   <title>Rekap Presensi · Admin KKM</title>
   <link rel="icon" href="/assets/icon-128.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-128.png">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
 
-  <main class="app page">
+  <main class="app page tema-rekap" style="max-width:820px">
     <div class="page__head">
-      <h1>Rekap Presensi</h1>
+      <h1>Papan Rekap Presensi</h1>
       <p id="ringkas">Memuat…</p>
     </div>
 
@@ -31,9 +32,7 @@
     <div class="toolbar">
       <div class="field">
         <label for="f-proker">Proker</label>
-        <select id="f-proker">
-          <option value="">Semua proker</option>
-        </select>
+        <select id="f-proker"><option value="">Semua proker</option></select>
       </div>
       <div class="field" id="wrap-tanggal">
         <label for="f-tanggal">Tanggal</label>
@@ -47,22 +46,22 @@
     </div>
 
     <div id="aksi-harian" class="stack" style="margin-bottom:14px">
-      <button class="btn btn--secondary" type="button" id="btn-alpa">
+      <button class="btn btn--primary" type="button" id="btn-alpa">
         Tandai Alpa semua yang belum mengisi
       </button>
     </div>
 
-    <section class="card card--flat">
+    <div id="papan-rekap" style="margin-bottom:14px"></div>
+
+    <section class="card card--flat" style="margin-bottom:14px">
       <div class="tablewrap" id="tabel">
         <p class="empty">Memuat…</p>
       </div>
     </section>
 
-    <div class="row-actions" id="aksi-ekspor" style="margin-top:14px"></div>
+    <div class="row-actions" id="aksi-ekspor"></div>
 
-    <p class="footer-note" id="catatan-rumus" hidden>-</p>
-  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
-
+    <p class="hint" id="catatan-rumus" hidden>-</p>
   </main>
 
   <dialog id="dlg-edit" class="dialog-wide">
@@ -72,10 +71,10 @@
       <div class="field">
         <label for="f-status">Status</label>
         <select id="f-status">
-          <option value="H">H · Hadir</option>
-          <option value="I">I · Izin</option>
-          <option value="S">S · Sakit</option>
-          <option value="A">A · Alpa</option>
+          <option value="H">H - Hadir</option>
+          <option value="I">I - Izin</option>
+          <option value="S">S - Sakit</option>
+          <option value="A">A - Alpa</option>
         </select>
       </div>
       <div class="field">
@@ -89,6 +88,8 @@
       </div>
     </form>
   </dialog>
+
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/admin-presensi.js"></script>
 </body>

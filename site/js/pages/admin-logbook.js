@@ -13,9 +13,7 @@ const el = {
   alert: $('#alert'),
   fAnggota: $('#f-anggota'),
   fHari: $('#f-hari'),
-  stat: $('#stat'),
-  kosong: $('#kosong'),
-  kosongInfo: $('#kosong-info'),
+  rak: $('#rw'),
   daftar: $('#daftar'),
   aksiEkspor: $('#aksi-ekspor'),
 };
@@ -97,8 +95,6 @@ function renderStat() {
     && (!state.filterAnggota || e.user_id === state.filterAnggota)).length;
 
   const belum = daftar.filter((a) => !jumlah.get(a.id)).length;
-
-  el.stat.replaceChildren();
   for (const [label, nilai] of [
     ['Entri', total],
     ['Sudah mengisi', daftar.length - belum],
@@ -116,36 +112,27 @@ function renderStat() {
   el.ringkas.textContent = `Sejak ${tanggalPendek(awal)} · ${daftar.length} anggota aktif`;
 }
 
-function renderKosong() {
+function renderRak() {
   const awal = batasAwal();
   const daftar = anggotaTampil();
   const punya = new Set(state.entri.filter((e) => e.tanggal >= awal).map((e) => e.user_id));
-  const belum = daftar.filter((a) => !punya.has(a.id));
+  const warna = ['#1F3A5F', '#2f6a3a', '#B3261E', '#b58a2c', '#7a3b1e', '#4b3b6b'];
 
-  el.kosong.replaceChildren();
-  if (!belum.length) {
-    el.kosongInfo.textContent = 'Semua anggota sudah mengisi pada rentang ini.';
-    const li = document.createElement('li');
-    li.className = 'empty';
-    li.textContent = 'Tidak ada yang tertinggal.';
-    el.kosong.appendChild(li);
-    return;
-  }
-  el.kosongInfo.textContent = `${belum.length} anggota belum mengisi pada rentang ini.`;
-  for (const a of belum) {
-    const li = document.createElement('li');
-    li.className = 'list__item';
-    const utama = document.createElement('div');
-    utama.className = 'list__main';
-    const nama = document.createElement('div');
-    nama.className = 'list__text';
-    nama.textContent = a.full_name;
-    const meta = document.createElement('div');
-    meta.className = 'list__note';
-    meta.textContent = `${a.nim} · ${a.proker || '-'}`;
-    utama.append(nama, meta);
-    li.appendChild(utama);
-    el.kosong.appendChild(li);
+  el.rak.replaceChildren();
+  daftar.forEach((a, i) => {
+    const sp = document.createElement('div');
+    sp.className = 'sp' + (punya.has(a.id) ? '' : ' dust');
+    sp.style.background = warna[i % warna.length];
+    sp.textContent = `${a.full_name.split(' ')[0]} ${a.nim.slice(-3)}`;
+    sp.title = `${a.full_name} - ${punya.has(a.id) ? 'sudah mengisi' : 'belum mengisi'}`;
+    el.rak.appendChild(sp);
+  });
+
+  if (!daftar.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'Belum ada anggota aktif.';
+    el.rak.appendChild(p);
   }
 }
 
@@ -205,7 +192,6 @@ function renderDaftar() {
       }
       e.terkunci = !e.terkunci;
       renderDaftar();
-      renderStat();
       setAlert(el.alert, 'ok', e.terkunci ? 'Entri dikunci.' : 'Kunci dibuka.');
     });
     aksi.appendChild(b);
@@ -257,8 +243,7 @@ function renderEkspor() {
 }
 
 function render() {
-  renderStat();
-  renderKosong();
+  renderRak();
   renderDaftar();
   renderEkspor();
 }
