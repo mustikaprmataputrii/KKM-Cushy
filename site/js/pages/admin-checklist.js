@@ -2,11 +2,10 @@
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, $$, setAlert, clearAlert } from '../ui.js';
-import { pasangNavAdmin } from '../nav.js';
 import { ambilSemua } from '../lib/data.js';
 import { unduhChecklist } from '../lib/export.js';
+import { pasangShell } from '../shell.js';
 
-pasangNavAdmin('Checklist');
 
 const el = {
   ringkas: $('#ringkas'),
@@ -17,7 +16,6 @@ const el = {
   daftarKelompok: $('#daftar-kelompok'),
   daftarAnggota: $('#daftar-anggota'),
   aksiEkspor: $('#aksi-ekspor'),
-  namaAtas: $('#nama-atas'),
 };
 
 const LABEL = {
@@ -256,7 +254,7 @@ el.tabs.addEventListener('click', (e) => {
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  el.namaAtas.textContent = ctx.profile.full_name.split(' ')[0];
+  pasangShell({ profile: ctx.profile, aktif: 'Checklist' });
 
   try {
     await muat();

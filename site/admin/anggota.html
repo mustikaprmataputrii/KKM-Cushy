@@ -12,20 +12,7 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar__inner">
-      <div class="topbar__brand">
-        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="112" height="29">
-      </div>
-      <div class="topbar__spacer"></div>
-      <div class="topbar__user">
-        <strong id="nama-atas">Admin</strong>
-        <span>Sekretaris</span>
-      </div>
-    </div>
-  </header>
-
-  <nav id="adminnav"></nav>
+  <header class="topbar" id="topbar"></header>
 
   <main class="app page">
     <div class="page__head">
@@ -51,6 +38,8 @@
     <p class="footer-note">
       Menyetujui akun otomatis membuat 5 baris checklist tagihan untuk anggota tersebut.
     </p>
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
+
   </main>
 
   <dialog id="dlg-ubah" class="dialog-wide">

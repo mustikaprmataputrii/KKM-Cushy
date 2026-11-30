@@ -2,16 +2,14 @@
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, $$, setAlert, clearAlert, setBusy } from '../ui.js';
-import { pasangNavAdmin } from '../nav.js';
+import { pasangShell } from '../shell.js';
 
-pasangNavAdmin('Anggota');
 
 const el = {
   ringkas: $('#ringkas'),
   alert: $('#alert'),
   daftar: $('#daftar'),
   tabs: $('#tabs'),
-  namaAtas: $('#nama-atas'),
   dlg: $('#dlg-ubah'),
   dlgNama: $('#dlg-nama'),
   form: $('#form-ubah'),
@@ -261,7 +259,7 @@ el.tabs.addEventListener('click', (e) => {
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  el.namaAtas.textContent = ctx.profile.full_name.split(' ')[0];
+  pasangShell({ profile: ctx.profile, aktif: 'Anggota' });
 
   try {
     await muat();

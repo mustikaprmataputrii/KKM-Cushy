@@ -2,12 +2,11 @@
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, setAlert, tanggalPendek, tanggalSekarang } from '../ui.js';
+import { pasangShell } from '../shell.js';
 import { APP } from '../config.js';
-import { pasangNavAdmin } from '../nav.js';
 import { ambilSemua } from '../lib/data.js';
 import { unduhLogbookGabungan } from '../lib/export.js';
 
-pasangNavAdmin('Logbook');
 
 const el = {
   ringkas: $('#ringkas'),
@@ -19,7 +18,6 @@ const el = {
   kosongInfo: $('#kosong-info'),
   daftar: $('#daftar'),
   aksiEkspor: $('#aksi-ekspor'),
-  namaAtas: $('#nama-atas'),
 };
 
 const state = {
@@ -280,7 +278,7 @@ el.fHari.addEventListener('change', () => {
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  el.namaAtas.textContent = ctx.profile.full_name.split(' ')[0];
+  pasangShell({ profile: ctx.profile, aktif: 'Logbook Admin' });
   state.hariIni = tanggalSekarang();
 
   try {

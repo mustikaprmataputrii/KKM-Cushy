@@ -2,11 +2,10 @@
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, setAlert, setBusy, clearAlert, tanggalPendek } from '../ui.js';
-import { pasangNavAdmin } from '../nav.js';
 import { ambilSemua } from '../lib/data.js';
 import { unduhPolicyBrief } from '../lib/export.js';
+import { pasangShell } from '../shell.js';
 
-pasangNavAdmin('Policy Brief');
 
 const el = {
   ringkas: $('#ringkas'),
@@ -20,7 +19,6 @@ const el = {
   daftar: $('#daftar'),
   jumlah: $('#jumlah'),
   btnUnduh: $('#btn-unduh'),
-  namaAtas: $('#nama-atas'),
 };
 
 const state = {
@@ -180,7 +178,7 @@ el.btnUnduh.addEventListener('click', async () => {
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  el.namaAtas.textContent = ctx.profile.full_name.split(' ')[0];
+  pasangShell({ profile: ctx.profile, aktif: 'Policy Brief Admin' });
 
   try {
     await muatProker();

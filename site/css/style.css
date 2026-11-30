@@ -96,6 +96,7 @@ p { margin: 0 0 .8em; }
 /* ------------------------------ kerangka ------------------------------ */
 .app { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 16px calc(28px + env(safe-area-inset-bottom)); }
 .page { padding-top: 18px; }
+body.has-tabbar .page { padding-top: 16px; }
 .page__head { margin-bottom: 16px; }
 .page__head h1 { font-size: 1.5rem; margin-bottom: 2px; }
 .page__head p { color: var(--ink-muted); font-size: .92rem; margin: 0; }
@@ -473,11 +474,11 @@ p { margin: 0 0 .8em; }
 .laci__tirai { position: absolute; inset: 0; background: rgba(30, 22, 14, .5); opacity: 0; transition: opacity .25s; }
 .laci__panel {
   position: absolute; left: 0; right: 0; bottom: 0;
-  max-height: 88dvh; overflow: auto;
+  max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain;
   background: var(--wood-dark);
   border-top: 3px solid var(--wood);
   border-radius: 12px 12px 0 0;
-  padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  padding: 14px 16px calc(86px + env(safe-area-inset-bottom));
   transform: translateY(100%);
   transition: transform .35s cubic-bezier(.2, .8, .3, 1);
 }
@@ -661,19 +662,29 @@ p { margin: 0 0 .8em; }
 
 /* ------------------------------ menu bawah / admin ------------------------------ */
 .tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   background: var(--wood-dark); border-top: 2px solid var(--wood);
   padding-bottom: env(safe-area-inset-bottom);
 }
-body.has-tabbar { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-.tabbar__inner { max-width: 720px; margin: 0 auto; padding: 6px 8px; display: grid; grid-template-columns: repeat(4, 1fr); }
-.tabbar a {
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 7px 4px; border-radius: 3px;
-  font-size: .68rem; text-decoration: none; color: #D8CBB0;
+body.has-tabbar { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+.tabbar__inner {
+  max-width: 720px; margin: 0 auto; padding: 5px 6px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+}
+.tabbar a, .tabbar__pintu {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 6px 2px; border: 0; border-radius: 3px; background: transparent;
+  font: inherit; font-size: .64rem; text-decoration: none; color: #D8CBB0;
+  min-height: 48px;
 }
 .tabbar a[aria-current="page"] { color: #FDF9F0; background: rgba(253, 249, 240, .12); }
 .tabbar a:hover { color: #FDF9F0; }
+.tabbar__pintu {
+  color: #FDF9F0; background: var(--red);
+  box-shadow: 0 0 0 1px rgba(253, 249, 240, .22);
+}
+.tabbar__pintu:hover { background: #93312A; }
+.tabbar__pintu.op { background: #7E241D; }
 .tabbar__icon { width: 20px; height: 20px; }
 
 .adminnav {
@@ -893,6 +904,19 @@ details.card > .card__body { padding: 18px; }
 
 /* menu laci: kartu terakhir yang ganjil memenuhi lebar */
 .laci__grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* kartu menu terbang keluar dari pintu */
+.menu-kartu {
+  animation: terbang .42s cubic-bezier(.22, .9, .3, 1.1) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.laci:not(.buka) .menu-kartu { animation: none; }
+@keyframes terbang {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(.35) rotate(-8deg);
+  }
+}
 
 /* halaman admin: topbar tidak ikut menempel agar tidak menutupi navigasi */
 body:has(.adminnav) .topbar { position: static; }

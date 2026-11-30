@@ -5,11 +5,10 @@ import {
   $, $$, setAlert, clearAlert, setBusy, hariIniWIB, tanggalPendek,
   LABEL_STATUS,
 } from '../ui.js';
+import { pasangShell } from '../shell.js';
 import { APP, PERSEN_MODE } from '../config.js';
-import { pasangTabbar } from '../nav.js';
 import { unduhPresensiPribadi } from '../lib/export.js';
 
-pasangTabbar('Presensi');
 
 const el = {
   tanggal: $('#tanggal-hari-ini'),
@@ -23,8 +22,6 @@ const el = {
   nH: $('#n-h'), nI: $('#n-i'), nS: $('#n-s'), nA: $('#n-a'), nB: $('#n-b'),
   persen: $('#persen-teks'),
   riwayat: $('#riwayat'),
-  namaAtas: $('#nama-atas'),
-  peran: $('#peran'),
   infoPeriode: $('#info-periode'),
   btnUnduh: $('#btn-unduh'),
 };
@@ -348,11 +345,9 @@ el.btnUnduh.addEventListener('click', async () => {
 (async () => {
   const ctx = await requireAktif();
   if (!ctx) return;
+  pasangShell({ profile: ctx.profile, aktif: 'Presensi' });
 
-  state.profile = ctx.profile;
-  el.namaAtas.textContent = ctx.profile.full_name.split(' ')[0];
-  el.peran.textContent = ctx.profile.role === 'admin' ? 'Admin' : 'Anggota';
-  el.tanggal.textContent = tanggalPendek(state.hariIni);
+  state.profile = ctx.profile;  el.tanggal.textContent = tanggalPendek(state.hariIni);
   el.infoPeriode.textContent =
     `Periode ${tanggalPendek(APP.periodeMulai)} – ${tanggalPendek(APP.periodeSelesai)}`;
 

@@ -1,14 +1,12 @@
 import { supabase } from '../supabase.js';
 import { requireAktif } from '../guard.js';
-import { signOut } from '../auth.js';
 import {
   $, setAlert, setBusy, hariIniWIB, tanggalPendek, LABEL_STATUS, badgeStatus,
 } from '../ui.js';
+import { pasangShell } from '../shell.js';
 import { APP } from '../config.js';
 
 const el = {
-  salam: $('#salam'),
-  tanggal: $('#tanggal-hari-ini'),
   alert: $('#alert'),
   statusNilai: $('#status-nilai'),
   statusBadge: $('#status-badge'),
@@ -16,8 +14,6 @@ const el = {
   statusCatatan: $('#status-catatan'),
   statusInfo: $('#status-info'),
   tautanPresensi: $('#tautan-presensi'),
-  namaAtas: $('#nama-atas'),
-  peran: $('#peran'),
   namaPapan: $('#nama-papan'),
   nim: $('#d-nim'),
   prodi: $('#d-prodi'),
@@ -27,14 +23,9 @@ const el = {
   notaLogbook: $('#nota-logbook'),
   notaAdmin: $('#nota-admin'),
   notaAdminTeks: $('#nota-admin-teks'),
-  menuAdmin: $('#menu-admin'),
   infoPeriode: $('#info-periode'),
   infoDpl: $('#info-dpl'),
-  btnKeluar: $('#btn-keluar'),
   pintu: $('#pintu'),
-  laci: $('#laci'),
-  tutupLaci: $('#tutup-laci'),
-  tirai: $('#tirai'),
 };
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -57,6 +48,18 @@ function tanggalPanjang(iso) {
   return `${hari}, ${d} ${BULAN[m - 1]} ${y}`;
 }
 
+/* salam dan tanggal ditulis ke kaki layar */
+function tulisKaki(hariIni) {
+  const kaki = document.getElementById('kaki-balai');
+  if (!kaki) return;
+  const salam = document.createElement('span');
+  salam.textContent = salamWIB();
+  const tanggal = document.createElement('span');
+  tanggal.textContent = tanggalPanjang(hariIni);
+  kaki.prepend(tanggal);
+  kaki.prepend(salam);
+}
+
 function selisihHari(a, b) {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 }
@@ -67,60 +70,16 @@ function geser(iso, delta) {
   return d.toISOString().slice(0, 10);
 }
 
-/* ----------------------------- laci menu ----------------------------- */
-let fokusSebelumnya = null;
-
-function bukaLaci() {
-  fokusSebelumnya = document.activeElement;
-  el.laci.classList.add('buka');
-  el.laci.setAttribute('aria-hidden', 'false');
-  el.pintu.classList.add('op');
-  el.pintu.setAttribute('aria-expanded', 'true');
-  document.body.style.overflow = 'hidden';
-  setTimeout(() => el.tutupLaci.focus(), 60);
-}
-
-function tutupLaci() {
-  el.laci.classList.remove('buka');
-  el.laci.setAttribute('aria-hidden', 'true');
-  el.pintu.classList.remove('op');
-  el.pintu.setAttribute('aria-expanded', 'false');
-  document.body.style.overflow = '';
-  if (fokusSebelumnya && typeof fokusSebelumnya.focus === 'function') {
-    fokusSebelumnya.focus();
-  }
-}
-
-el.pintu.addEventListener('click', () => {
-  if (el.laci.classList.contains('buka')) tutupLaci();
-  else bukaLaci();
-});
-el.tutupLaci.addEventListener('click', tutupLaci);
-el.tirai.addEventListener('click', tutupLaci);
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && el.laci.classList.contains('buka')) tutupLaci();
-});
-
-el.btnKeluar.addEventListener('click', async () => {
-  setBusy(el.btnKeluar, true, 'Keluar…');
-  await signOut();
-  window.location.replace('/index.html');
-});
-
 /* ----------------------------- isi papan ----------------------------- */
 (async () => {
   const ctx = await requireAktif();
   if (!ctx) return;
 
   const { profile } = ctx;
+  pasangShell({ profile, aktif: 'Beranda', launcher: el.pintu });
   const hariIni = hariIniWIB();
-  const namaDepan = profile.full_name.split(' ')[0];
+  tulisKaki(hariIni);
 
-  el.salam.textContent = `${salamWIB()}, ${namaDepan}`;
-  el.tanggal.textContent = tanggalPanjang(hariIni);
-  el.namaAtas.textContent = namaDepan;
-  el.peran.textContent = profile.role === 'admin' ? 'Admin' : 'Anggota';
   el.namaPapan.textContent = profile.full_name;
 
   el.nim.textContent = profile.nim;
@@ -208,7 +167,6 @@ el.btnKeluar.addEventListener('click', async () => {
 
   /* ringkasan admin */
   if (profile.role === 'admin') {
-    el.menuAdmin.hidden = false;
     el.notaAdmin.hidden = false;
 
     try {

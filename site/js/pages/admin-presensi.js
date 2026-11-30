@@ -2,15 +2,14 @@
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, $$, setAlert, clearAlert, setBusy } from '../ui.js';
+import { pasangShell } from '../shell.js';
 import { APP, PERSEN_MODE } from '../config.js';
-import { pasangNavAdmin } from '../nav.js';
 import { ambilSemua } from '../lib/data.js';
 import {
   tanggalPendek, geser, selisih, namaHariSingkat, angkaTanggal,
   unduhPresensiMingguan, unduhRekapPeriode, unduhRekapExcel,
 } from '../lib/export.js';
 
-pasangNavAdmin('Presensi');
 
 const el = {
   ringkas: $('#ringkas'),
@@ -19,7 +18,6 @@ const el = {
   tabel: $('#tabel'),
   aksiEkspor: $('#aksi-ekspor'),
   catatan: $('#catatan-rumus'),
-  namaAtas: $('#nama-atas'),
   fProker: $('#f-proker'),
   wrapTanggal: $('#wrap-tanggal'),
   fTanggal: $('#f-tanggal'),
@@ -496,7 +494,7 @@ el.fMinggu.addEventListener('change', () => {
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  el.namaAtas.textContent = ctx.profile.full_name.split(' ')[0];
+  pasangShell({ profile: ctx.profile, aktif: 'Rekap Presensi' });
 
   const hariIni = batasHariIni();
   state.tanggal = hariIni;

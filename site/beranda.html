@@ -14,18 +14,7 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="home">
-  <header class="topbar">
-    <div class="topbar__inner">
-      <a class="topbar__brand" href="/beranda.html" style="text-decoration:none">
-        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="104" height="27">
-      </a>
-      <div class="topbar__spacer"></div>
-      <div class="topbar__user">
-        <strong id="nama-atas">…</strong>
-        <span id="peran">Anggota</span>
-      </div>
-    </div>
-  </header>
+  <header class="topbar" id="topbar"></header>
 
   <main class="balai">
     <div class="langit" aria-hidden="true">
@@ -108,61 +97,13 @@
       </section>
     </div>
 
-    <div class="balai__kaki">
-      <span id="salam">-</span>
-      <span id="tanggal-hari-ini">-</span>
-      <span class="nowrap"><span id="info-periode">-</span> · <span id="info-dpl">-</span></span>
-      <button class="btn btn--ghost btn--small" type="button" id="btn-keluar">Keluar</button>
+    <div class="balai__kaki" id="kaki-balai">
+      <span id="info-periode">-</span>
+      <span id="info-dpl">-</span>
     </div>
   </main>
 
-  <div class="laci" id="laci" aria-hidden="true">
-    <div class="laci__tirai" id="tirai"></div>
-    <div class="laci__panel" role="dialog" aria-modal="true" aria-labelledby="laci-judul">
-      <div class="laci__kepala">
-        <h2 id="laci-judul">Menu Balai</h2>
-        <button class="laci__tutup" id="tutup-laci" type="button">Tutup</button>
-      </div>
-
-      <div class="laci__grid">
-        <a class="menu-kartu" href="/presensi.html">
-          <strong>Presensi</strong><span>Kehadiran H / I / S</span>
-        </a>
-        <a class="menu-kartu" href="/logbook.html">
-          <strong>Logbook</strong><span>Jurnal harian</span>
-        </a>
-        <a class="menu-kartu" href="/policy-brief.html">
-          <strong>Catatan</strong><span>Policy brief tim</span>
-        </a>
-      </div>
-
-      <div id="menu-admin" hidden>
-        <p class="laci__sub">Ruang admin</p>
-        <div class="laci__grid">
-          <a class="menu-kartu menu-kartu--admin" href="/admin/anggota.html">
-            <strong>Anggota</strong><span>Setujui &amp; kelola</span>
-          </a>
-          <a class="menu-kartu menu-kartu--admin" href="/admin/presensi.html">
-            <strong>Rekap Presensi</strong><span>Harian &amp; mingguan</span>
-          </a>
-          <a class="menu-kartu menu-kartu--admin" href="/admin/logbook.html">
-            <strong>Logbook</strong><span>Pantau &amp; kunci</span>
-          </a>
-          <a class="menu-kartu menu-kartu--admin" href="/admin/checklist.html">
-            <strong>Checklist</strong><span>Tagihan dokumen</span>
-          </a>
-          <a class="menu-kartu menu-kartu--admin" href="/admin/policy-brief.html">
-            <strong>Policy Brief</strong><span>Semua proker</span>
-          </a>
-          <a class="menu-kartu menu-kartu--admin" href="/admin/ekspor.html">
-            <strong>Ekspor</strong><span>Cadangan &amp; PDF</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <nav id="tabbar"></nav>
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/beranda.js"></script>
 </body>

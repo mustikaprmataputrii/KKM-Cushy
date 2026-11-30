@@ -4,11 +4,10 @@ import { requireAktif } from '../guard.js';
 import {
   $, setAlert, clearAlert, setBusy, hariIniWIB, tanggalPendek,
 } from '../ui.js';
+import { pasangShell } from '../shell.js';
 import { APP } from '../config.js';
-import { pasangTabbar } from '../nav.js';
 import { unduhLogSheet } from '../lib/export.js';
 
-pasangTabbar('Logbook');
 
 const el = {
   form: $('#form-logbook'),
@@ -25,8 +24,6 @@ const el = {
   alert: $('#alert'),
   daftar: $('#daftar'),
   infoMinggu: $('#info-minggu'),
-  namaAtas: $('#nama-atas'),
-  peran: $('#peran'),
   btnUnduh: $('#btn-unduh'),
 };
 
@@ -354,10 +351,9 @@ el.btnUnduh.addEventListener('click', async () => {
 (async () => {
   const ctx = await requireAktif();
   if (!ctx) return;
+  pasangShell({ profile: ctx.profile, aktif: 'Logbook' });
 
   state.profile = ctx.profile;
-  el.namaAtas.textContent = ctx.profile.full_name.split(' ')[0];
-  el.peran.textContent = ctx.profile.role === 'admin' ? 'Admin' : 'Anggota';
 
   aturBatasTanggal();
 

@@ -2,15 +2,12 @@
 import { supabase } from '../supabase.js';
 import { requireAktif } from '../guard.js';
 import { $, setAlert, clearAlert, setBusy, hariIniWIB, tanggalPendek } from '../ui.js';
+import { pasangShell } from '../shell.js';
 import { APP } from '../config.js';
-import { pasangTabbar } from '../nav.js';
 import { unduhPolicyBrief } from '../lib/export.js';
 
-pasangTabbar('Policy Brief');
 
 const el = {
-  namaAtas: $('#nama-atas'),
-  prokerAtas: $('#proker-atas'),
   alert: $('#alert'),
   rMasalah: $('#r-masalah'),
   rSolusi: $('#r-solusi'),
@@ -322,10 +319,9 @@ el.btnUnduh.addEventListener('click', async () => {
 (async () => {
   const ctx = await requireAktif();
   if (!ctx) return;
+  pasangShell({ profile: ctx.profile, aktif: 'Catatan' });
 
   state.profil = ctx.profile;
-  el.namaAtas.textContent = ctx.profile.full_name.split(' ')[0];
-  el.prokerAtas.textContent = state.profil.proker || 'Anggota';
 
   aturTanggal();
 

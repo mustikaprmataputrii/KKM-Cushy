@@ -2,20 +2,18 @@
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, setAlert, setBusy } from '../ui.js';
+import { pasangShell } from '../shell.js';
 import { APP, PERSEN_MODE } from '../config.js';
-import { pasangNavAdmin } from '../nav.js';
 import { ambilSemua } from '../lib/data.js';
 import {
   unduhBackupExcel, unduhDaftarAnggota, unduhRekapPeriode,
   selisih, tanggalPendek,
 } from '../lib/export.js';
 
-pasangNavAdmin('Ekspor');
 
 const el = {
   alert: $('#alert'),
   ringkasan: $('#ringkasan'),
-  namaAtas: $('#nama-atas'),
   btnBackup: $('#btn-backup'),
   btnPdfPresensi: $('#btn-pdf-presensi'),
   btnPdfAnggota: $('#btn-pdf-anggota'),
@@ -150,7 +148,7 @@ el.btnPdfAnggota.addEventListener('click', () => jalankan(el.btnPdfAnggota, 'Men
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  el.namaAtas.textContent = ctx.profile.full_name.split(' ')[0];
+  pasangShell({ profile: ctx.profile, aktif: 'Ekspor' });
 
   try {
     await muatSemua();

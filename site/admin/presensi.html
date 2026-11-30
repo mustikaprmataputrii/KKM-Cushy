@@ -12,20 +12,7 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar__inner">
-      <div class="topbar__brand">
-        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="112" height="29">
-      </div>
-      <div class="topbar__spacer"></div>
-      <div class="topbar__user">
-        <strong id="nama-atas">Admin</strong>
-        <span>Sekretaris</span>
-      </div>
-    </div>
-  </header>
-
-  <nav id="adminnav"></nav>
+  <header class="topbar" id="topbar"></header>
 
   <main class="app page">
     <div class="page__head">
@@ -74,6 +61,8 @@
     <div class="row-actions" id="aksi-ekspor" style="margin-top:14px"></div>
 
     <p class="footer-note" id="catatan-rumus" hidden>-</p>
+  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
+
   </main>
 
   <dialog id="dlg-edit" class="dialog-wide">
