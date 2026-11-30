@@ -20,7 +20,7 @@
   <main class="balai">
     <div class="rumah-ttl">
       <h1>Selamat datang di Balai Desa Sumbersari</h1>
-      <div>Web Administrasi KKM · Ketuk pintu rumah untuk membuka menu</div>
+      <div id="salam-tanggal">Web Administrasi KKM · Ketuk pintu untuk membuka menu</div>
     </div>
 
     <div class="balai__grid">
@@ -46,12 +46,15 @@
             <small id="nota-admin-teks">-</small>
           </div>
 
-          <p class="hint" id="status-catatan" hidden style="color:#f3e9d2;font-size:11px;margin:0 0 8px"></p>
+          <p class="hint" id="status-catatan" hidden
+             style="color:#f3e9d2;font-size:11px;margin:0 0 8px"></p>
 
-          <a class="btn btn--small btn--secondary" href="/presensi.html" id="tautan-presensi"
-             style="width:100%;background:#f7e27a;border-color:#c9a53a;color:#2b1a0e">
+          <a class="btn btn--small" href="/presensi.html" id="tautan-presensi"
+             style="width:100%;background:#f7e27a;border-color:#c9a53a;color:#2b1a0e;font-weight:600">
             Buka presensi
           </a>
+
+          <p class="bp__kaki" id="info-periode">-</p>
         </div>
       </section>
 
@@ -87,14 +90,7 @@
         </div>
       </section>
     </div>
-
-    <div class="balai__kaki" id="kaki-balai">
-      <span id="info-periode">-</span>
-      <span id="info-dpl">-</span>
-    </div>
   </main>
-
-  <nav id="tabbar" aria-label="Navigasi utama" hidden></nav>
 
   <script type="module" src="/js/pages/beranda.js"></script>
 </body>

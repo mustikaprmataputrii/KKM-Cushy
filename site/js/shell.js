@@ -1,26 +1,104 @@
-/* Shell bersama. Tampilan menu dan animasi mengikuti template Balai Desa. */
+/* Shell bersama: topbar, menu bawah, menu kantung ajaib, dan auto-logout. */
 import { signOut } from './auth.js';
-import { IKON, MENU, RUTE, AKTIF, svg48 } from './icons.js';
+import { MENU, RUTE, AKTIF, svg48 } from './icons.js';
 
-const ANGGOTA_ITEM = MENU.filter(([, , admin]) => !admin);
-const ADMIN_ITEM = MENU.filter(([, , admin]) => admin);
+const MENIT_IDLE = 10;
+const IDLE_MS = MENIT_IDLE * 60 * 1000;
+const PERINGATAN_MS = 60 * 1000;
 
-function kartuMenu(kunci, label, aktif, admin) {
-  const a = document.createElement('a');
-  a.className = `mi${admin ? ' mi--admin' : ''}`;
-  a.href = RUTE[kunci];
-  a.dataset.id = kunci;
-  a.innerHTML = `${svg48(kunci)}<span>${label}</span>`;
-  if (aktif) a.setAttribute('aria-current', 'page');
-  return a;
+function labelPendek(label) {
+  return label
+    .replace('Catatan Policy Brief', 'Catatan')
+    .replace('Rekap Presensi', 'Rekap')
+    .replace('Logbook Anggota', 'Logbook')
+    .replace('Kaset Policy Brief', 'Kaset')
+    .replace('Checklist Tagihan', 'Checklist')
+    .replace('Ekspor dan Cadangan', 'Ekspor');
 }
 
+/* ------------------------------ auto-logout ------------------------------ */
+function pasangIdle() {
+  const kotak = document.createElement('div');
+  kotak.className = 'sesi-peringatan';
+  kotak.id = 'sesi-peringatan';
+  kotak.hidden = true;
+  kotak.setAttribute('role', 'alertdialog');
+  kotak.innerHTML =
+    '<div class="sesi-peringatan__isi">' +
+    '<h2>Sesi akan berakhir</h2>' +
+    '<p>Karena tidak ada aktivitas, Anda akan keluar otomatis dalam ' +
+    '<strong id="sesi-detik">60</strong> detik.</p>' +
+    '<button class="btn btn--primary" type="button" id="sesi-lanjut">Tetap masuk</button>' +
+    '<button class="btn btn--ghost" type="button" id="sesi-keluar">Keluar sekarang</button>' +
+    '</div>';
+  document.body.appendChild(kotak);
+
+  const detik = kotak.querySelector('#sesi-detik');
+  const lanjut = kotak.querySelector('#sesi-lanjut');
+  const keluarSekarang = kotak.querySelector('#sesi-keluar');
+
+  let timerUtama = null;
+  let timerPeringatan = null;
+  let hitung = null;
+  let sisa = 0;
+
+  const bersihkan = () => {
+    clearTimeout(timerUtama);
+    clearTimeout(timerPeringatan);
+    clearInterval(hitung);
+    hitung = null;
+    kotak.hidden = true;
+  };
+
+  const keluar = async () => {
+    bersihkan();
+    await signOut();
+    window.location.replace('/index.html?sesi=berakhir');
+  };
+
+  const peringatkan = () => {
+    sisa = Math.round(PERINGATAN_MS / 1000);
+    detik.textContent = String(sisa);
+    kotak.hidden = false;
+    clearInterval(hitung);
+    hitung = setInterval(() => {
+      sisa -= 1;
+      detik.textContent = String(Math.max(0, sisa));
+      if (sisa <= 0) clearInterval(hitung);
+    }, 1000);
+  };
+
+  const mulai = () => {
+    bersihkan();
+    timerPeringatan = setTimeout(peringatkan, IDLE_MS - PERINGATAN_MS);
+    timerUtama = setTimeout(keluar, IDLE_MS);
+  };
+
+  lanjut.addEventListener('click', mulai);
+  keluarSekarang.addEventListener('click', keluar);
+
+  const aktivitas = () => {
+    if (kotak.hidden) mulai();
+  };
+
+  ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach((nama) => {
+    window.addEventListener(nama, aktivitas, { passive: true });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') aktivitas();
+  });
+
+  mulai();
+  return { mulai, keluar };
+}
+
+/* ------------------------------ shell ------------------------------ */
 export function pasangShell({ profile, aktif, launcher = null }) {
   const namaDepan = String(profile?.full_name || '').split(' ')[0] || 'Anggota';
   const isAdmin = profile?.role === 'admin';
   const kunciAktif = AKTIF[aktif] || null;
+  const modePintu = Boolean(launcher);
 
-  /* topbar */
   const topbar = document.getElementById('topbar');
   if (topbar) {
     topbar.className = 'topbar';
@@ -34,48 +112,67 @@ export function pasangShell({ profile, aktif, launcher = null }) {
       '</div></div>';
   }
 
-  /* papan menu: tirai + deretan kartu, sama seperti template */
+  /* papan menu */
   const papan = document.createElement('div');
-  papan.className = 'menu-papan';
+  papan.className = `menu-papan${modePintu ? ' menu-papan--kantong' : ''}`;
   papan.id = 'menu-papan';
   papan.setAttribute('aria-hidden', 'true');
   papan.innerHTML =
     '<div class="menu-papan__tirai" id="tirai"></div>' +
     '<div class="menu-papan__isi" role="dialog" aria-modal="true" aria-labelledby="menu-judul">' +
     '<div class="menu-papan__kepala">' +
-    '<h2 id="menu-judul">Menu</h2>' +
+    '<h2 id="menu-judul">' + (modePintu ? 'Pilih menu' : 'Menu') + '</h2>' +
     '<button class="menu-papan__tutup" type="button" id="tutup-menu">Tutup</button>' +
     '</div>' +
-    '<div class="menu-papan__deret" id="deret-anggota"></div>' +
-    '<div id="deret-admin-wrap" hidden>' +
-    '<p class="menu-papan__sub">Khusus admin</p>' +
-    '<div class="menu-papan__deret" id="deret-admin"></div>' +
-    '</div>' +
-    '<p class="menu-papan__sub">Sesi</p>' +
-    '<button class="btn btn--ghost" type="button" id="menu-keluar" ' +
-    'style="background:transparent;color:#f3e9d2;border-color:rgba(243,233,210,.45)">Keluar</button>' +
-    '<p class="menu-papan__hint">Geser untuk melihat semua menu, ketuk di luar untuk menutup</p>' +
+    '<div class="menu-papan__deret" id="deret-menu"></div>' +
+    '<p class="menu-papan__hint">' +
+    (modePintu
+      ? 'Geser ke samping untuk melihat semua ikon, ketuk ikon untuk membuka'
+      : 'Geser untuk melihat semua menu, ketuk di luar untuk menutup') +
+    '</p>' +
     '</div>';
   document.body.appendChild(papan);
 
-  const deretAnggota = papan.querySelector('#deret-anggota');
-  ANGGOTA_ITEM.forEach(([kunci, label]) => {
-    deretAnggota.appendChild(kartuMenu(kunci, label, kunci === kunciAktif, false));
+  const deret = papan.querySelector('#deret-menu');
+
+  MENU.forEach(([kunci, label, admin]) => {
+    const a = document.createElement('a');
+    a.className = 'mi';
+    a.dataset.id = kunci;
+    a.innerHTML = `${svg48(kunci)}<span>${labelPendek(label)}</span>`;
+
+    const terkunci = admin && !isAdmin;
+    if (terkunci) {
+      a.classList.add('dis');
+      a.href = '#';
+      a.setAttribute('aria-disabled', 'true');
+      a.title = 'Hanya Admin';
+    } else {
+      a.href = RUTE[kunci];
+      if (kunci === kunciAktif) a.setAttribute('aria-current', 'page');
+    }
+
+    a.addEventListener('click', (e) => {
+      if (terkunci) {
+        e.preventDefault();
+        return;
+      }
+      /* ikon maju dulu, baru berpindah halaman */
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      e.preventDefault();
+      deret.querySelectorAll('.mi').forEach((x) => x.classList.remove('pilih'));
+      a.classList.add('pilih');
+      setTimeout(() => window.location.assign(a.href), 230);
+    });
+
+    deret.appendChild(a);
   });
 
-  if (isAdmin) {
-    papan.querySelector('#deret-admin-wrap').hidden = false;
-    const deretAdmin = papan.querySelector('#deret-admin');
-    ADMIN_ITEM.forEach(([kunci, label]) => {
-      deretAdmin.appendChild(kartuMenu(kunci, label, kunci === kunciAktif, true));
-    });
-  }
-
-  /* menu bawah: sama seperti template */
+  /* menu bawah hanya di halaman selain beranda */
   const tabbar = document.getElementById('tabbar');
   let tombolPintu = null;
 
-  if (tabbar) {
+  if (tabbar && !modePintu) {
     tabbar.className = 'tabbar';
     tabbar.hidden = false;
     tabbar.setAttribute('aria-label', 'Navigasi utama');
@@ -84,22 +181,13 @@ export function pasangShell({ profile, aktif, launcher = null }) {
 
     const rumah = document.createElement('a');
     rumah.href = '/beranda.html';
-    rumah.dataset.id = 'rumah';
     if (kunciAktif === 'rumah') rumah.setAttribute('aria-current', 'page');
     rumah.innerHTML = `${svg48('rumah')}<span>Rumah</span>`;
     inner.appendChild(rumah);
 
-    /* daftar sama seperti template: Rumah + seluruh menu, admin ditandai */
     MENU.forEach(([kunci, label, admin]) => {
       const a = document.createElement('a');
-      a.dataset.id = kunci;
-      a.innerHTML = `${svg48(kunci)}<span>${label
-        .replace('Catatan Policy Brief', 'Catatan')
-        .replace('Rekap Presensi', 'Rekap')
-        .replace('Logbook Anggota', 'Logbook')
-        .replace('Kaset Policy Brief', 'Kaset')
-        .replace('Checklist Tagihan', 'Checklist')
-        .replace('Ekspor dan Cadangan', 'Ekspor')}</span>`;
+      a.innerHTML = `${svg48(kunci)}<span>${labelPendek(label)}</span>`;
       if (admin && !isAdmin) {
         a.className = 'dis';
         a.href = '#';
@@ -123,33 +211,69 @@ export function pasangShell({ profile, aktif, launcher = null }) {
 
     tabbar.replaceChildren(inner);
     document.body.classList.add('has-tabbar');
+  } else if (tabbar) {
+    tabbar.remove();
   }
 
-  /* buka dan tutup dengan animasi terbang dari tombol */
-  const pemicu = launcher || tombolPintu;
-  const tutupBtn = papan.querySelector('#tutup-menu');
-  const tirai = papan.querySelector('#tirai');
-  const keluar = papan.querySelector('#menu-keluar');
-  let fokusSebelumnya = null;
+  /* animasi kantung ajaib dan gelombang geser */
+  const gelombang = () => {
+    const kotak = deret.getBoundingClientRect();
+    if (!kotak.width) return;
+    const tengah = kotak.left + kotak.width / 2;
+    const setengah = Math.max(1, kotak.width / 2);
+
+    deret.querySelectorAll('.mi').forEach((k) => {
+      const r = k.getBoundingClientRect();
+      const jarak = Math.abs(r.left + r.width / 2 - tengah) / setengah;
+      const angkat = Math.max(0, 1 - jarak) ** 2 * 18;
+      k.style.setProperty('--lift', `${-angkat}px`);
+      k.classList.add('siap');
+    });
+  };
+
+  let timerGelombang = null;
+  deret.addEventListener('scroll', () => {
+    clearTimeout(timerGelombang);
+    timerGelombang = setTimeout(gelombang, 24);
+  }, { passive: true });
 
   const sebar = (sumber) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!sumber) return;
+    const tanpaGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const kotakSumber = sumber ? sumber.getBoundingClientRect() : null;
+    const cx = kotakSumber ? kotakSumber.left + kotakSumber.width / 2 : window.innerWidth / 2;
+    const cy = kotakSumber ? kotakSumber.top + kotakSumber.height / 2 : window.innerHeight / 2;
 
-    const kotak = sumber.getBoundingClientRect();
-    const cx = kotak.left + kotak.width / 2;
-    const cy = kotak.top + kotak.height / 2;
-
-    papan.querySelectorAll('.mi').forEach((k, i) => {
+    deret.querySelectorAll('.mi').forEach((k, i) => {
       const r = k.getBoundingClientRect();
       k.style.setProperty('--dx', `${cx - (r.left + r.width / 2)}px`);
       k.style.setProperty('--dy', `${cy - (r.top + r.height / 2)}px`);
       k.style.setProperty('--i', String(i));
+      k.classList.remove('siap', 'pilih');
       k.style.animation = 'none';
       void k.offsetWidth;
       k.style.animation = '';
+
+      if (tanpaGerak) {
+        k.classList.add('siap');
+        return;
+      }
+      k.addEventListener('animationend', () => {
+        k.classList.add('siap');
+        gelombang();
+      }, { once: true });
+    });
+
+    deret.scrollLeft = 0;
+    requestAnimationFrame(() => {
+      gelombang();
+      setTimeout(gelombang, 700);
     });
   };
+
+  const pemicu = launcher || tombolPintu;
+  const tutupBtn = papan.querySelector('#tutup-menu');
+  const tirai = papan.querySelector('#tirai');
+  let fokusSebelumnya = null;
 
   const buka = (sumber) => {
     fokusSebelumnya = document.activeElement;
@@ -160,9 +284,7 @@ export function pasangShell({ profile, aktif, launcher = null }) {
       if (pemicu.setAttribute) pemicu.setAttribute('aria-expanded', 'true');
     }
     document.body.style.overflow = 'hidden';
-    const deret = papan.querySelector('.menu-papan__deret');
-    if (deret) deret.scrollLeft = 0;
-    requestAnimationFrame(() => sebar(sumber || pemicu));
+    sebar(sumber || pemicu);
     setTimeout(() => tutupBtn.focus(), 90);
   };
 
@@ -192,12 +314,7 @@ export function pasangShell({ profile, aktif, launcher = null }) {
     if (e.key === 'Escape' && papan.classList.contains('buka')) tutup();
   });
 
-  keluar.addEventListener('click', async () => {
-    keluar.disabled = true;
-    keluar.textContent = 'Keluar...';
-    await signOut();
-    window.location.replace('/index.html');
-  });
+  pasangIdle();
 
   return { buka, tutup };
 }

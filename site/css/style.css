@@ -423,14 +423,12 @@ body.has-tabbar .page { padding-top: 16px; }
   text-transform: uppercase; color: #2b1a0e;
 }
 
-/* kaki layar */
-.balai__kaki {
-  position: relative; z-index: 2;
-  display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: center;
-  padding: 4px 16px calc(8px + env(safe-area-inset-bottom));
-  font-size: .7rem; color: #2b1a0e;
+/* kaki papan informasi */
+.bp__kaki {
+  margin: 10px 0 0; text-align: center;
+  font-family: var(--font-type); font-size: 9px; letter-spacing: .08em;
+  color: #e9dcb8;
 }
-.balai__kaki .btn { width: auto; min-height: 32px; background: rgba(46, 31, 20, .85); color: #f3e9d2; border-color: #8a7a5c; }
 
 @media (min-width: 900px) {
   .balai__grid {

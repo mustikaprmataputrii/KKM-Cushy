@@ -23,7 +23,6 @@ const el = {
   notaAdmin: $('#nota-admin'),
   notaAdminTeks: $('#nota-admin-teks'),
   infoPeriode: $('#info-periode'),
-  infoDpl: $('#info-dpl'),
   pintu: $('#pintu'),
 };
 
@@ -47,18 +46,6 @@ function tanggalPanjang(iso) {
   return `${hari}, ${d} ${BULAN[m - 1]} ${y}`;
 }
 
-/* salam dan tanggal ditulis ke kaki layar */
-function tulisKaki(hariIni) {
-  const kaki = document.getElementById('kaki-balai');
-  if (!kaki) return;
-  const salam = document.createElement('span');
-  salam.textContent = salamWIB();
-  const tanggal = document.createElement('span');
-  tanggal.textContent = tanggalPanjang(hariIni);
-  kaki.prepend(tanggal);
-  kaki.prepend(salam);
-}
-
 function selisihHari(a, b) {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 }
@@ -77,7 +64,10 @@ function geser(iso, delta) {
   const { profile } = ctx;
   pasangShell({ profile, aktif: 'Beranda', launcher: el.pintu });
   const hariIni = hariIniWIB();
-  tulisKaki(hariIni);
+  const kepala = document.getElementById('salam-tanggal');
+  if (kepala) {
+    kepala.textContent = `${salamWIB()} · ${tanggalPanjang(hariIni)} · Ketuk pintu untuk membuka menu`;
+  }
 
   el.namaPapan.textContent = profile.full_name;
 
@@ -88,8 +78,7 @@ function geser(iso, delta) {
   el.peranD.textContent = profile.role === 'admin' ? 'Admin (Sekretaris)' : 'Anggota';
 
   el.infoPeriode.textContent =
-    `${tanggalPendek(APP.periodeMulai)} - ${tanggalPendek(APP.periodeSelesai)}`;
-  el.infoDpl.textContent = `DPL: ${APP.dpl}`;
+    `Periode ${tanggalPendek(APP.periodeMulai)} - ${tanggalPendek(APP.periodeSelesai)}`;
 
   const dalamPeriode = hariIni >= APP.periodeMulai && hariIni <= APP.periodeSelesai;
 
