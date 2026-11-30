@@ -1,4 +1,4 @@
-/* Admin — ekspor & cadangan */
+/* Admin · ekspor & cadangan */
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, setAlert, setBusy } from '../ui.js';

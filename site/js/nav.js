@@ -67,6 +67,12 @@ export function pasangTabbar(aktif) {
   const host = document.getElementById('tabbar');
   if (!host) return;
 
+  /* Beranda sudah memuat menu balai; menu bawah hanya untuk halaman lain. */
+  if (aktif === 'Beranda') {
+    host.remove();
+    return;
+  }
+
   document.body.classList.add('has-tabbar');
   host.className = 'tabbar';
   host.setAttribute('aria-label', 'Navigasi utama');

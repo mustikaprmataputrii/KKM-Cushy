@@ -1,4 +1,4 @@
-/* Admin — persetujuan & pengelolaan anggota */
+/* Admin · persetujuan & pengelolaan anggota */
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, $$, setAlert, clearAlert, setBusy } from '../ui.js';
@@ -59,7 +59,7 @@ async function muatOpsi() {
     sel.replaceChildren();
     const kosong = document.createElement('option');
     kosong.value = '';
-    kosong.textContent = '— belum diisi —';
+    kosong.textContent = '- belum diisi -';
     sel.appendChild(kosong);
     for (const r of daftar.data || []) {
       const o = document.createElement('option');
@@ -113,7 +113,7 @@ function kartu(data, aksi, statusBadge) {
 
   const meta = document.createElement('div');
   meta.className = 'list__note';
-  meta.textContent = `${data.nim} · ${data.prodi || '—'} · ${data.divisi || '—'} · ${data.proker || '—'}`;
+  meta.textContent = `${data.nim} · ${data.prodi || '-'} · ${data.divisi || '-'} · ${data.proker || '-'}`;
   utama.appendChild(meta);
 
   if (aksi.length) {
@@ -222,7 +222,7 @@ async function ubahStatus(p, status, pesan) {
 function bukaUbah(p) {
   state.ubahId = p.id;
   state.edit = p;
-  el.dlgNama.textContent = `${p.full_name} — ${p.nim}`;
+  el.dlgNama.textContent = `${p.full_name} · ${p.nim}`;
   muatOpsi();
   el.dlg.showModal();
 }

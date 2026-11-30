@@ -52,7 +52,7 @@ export function tanggalSekarang() {
 
 /** '2026-12-27' -> 'Min, 27 Des 2026'. */
 export function tanggalPendek(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat('id-ID', {

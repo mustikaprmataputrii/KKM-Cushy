@@ -1,4 +1,4 @@
-/* Admin — pantau dan kunci logbook */
+/* Admin · pantau dan kunci logbook */
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, setAlert, tanggalPendek, tanggalSekarang } from '../ui.js';
@@ -144,7 +144,7 @@ function renderKosong() {
     nama.textContent = a.full_name;
     const meta = document.createElement('div');
     meta.className = 'list__note';
-    meta.textContent = `${a.nim} · ${a.proker || '—'}`;
+    meta.textContent = `${a.nim} · ${a.proker || '-'}`;
     utama.append(nama, meta);
     li.appendChild(utama);
     el.kosong.appendChild(li);

@@ -32,7 +32,7 @@ const emailInput = $('#email');
 const nimPreview = $('#nim-preview');
 emailInput.addEventListener('input', () => {
   const cek = validasiEmailUIN(emailInput.value);
-  nimPreview.textContent = cek.ok ? cek.nim : '—';
+  nimPreview.textContent = cek.ok ? cek.nim : '-';
 });
 
 form.addEventListener('submit', async (e) => {

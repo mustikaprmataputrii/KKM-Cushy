@@ -1,4 +1,3 @@
-/* Halaman Beranda */
 import { supabase } from '../supabase.js';
 import { requireAktif } from '../guard.js';
 import { signOut } from '../auth.js';
@@ -14,11 +13,11 @@ const el = {
   salam: $('#salam'),
   tanggal: $('#tanggal-hari-ini'),
   alert: $('#alert'),
-  statusTeks: $('#status-teks'),
   statusNilai: $('#status-nilai'),
   statusBadge: $('#status-badge'),
   statusCatatan: $('#status-catatan'),
   statusInfo: $('#status-info'),
+  tautanPresensi: $('#tautan-presensi'),
   namaAtas: $('#nama-atas'),
   peran: $('#peran'),
   nim: $('#d-nim'),
@@ -26,11 +25,15 @@ const el = {
   divisi: $('#d-divisi'),
   proker: $('#d-proker'),
   peranD: $('#d-peran'),
-  kartuAdmin: $('#kartu-admin'),
-  tautanPresensi: $('#tautan-presensi'),
+  notaLogbook: $('#nota-logbook'),
+  notaAdmin: $('#nota-admin'),
+  notaAdminTeks: $('#nota-admin-teks'),
+  menuAdmin: $('#menu-admin'),
   infoPeriode: $('#info-periode'),
   infoDpl: $('#info-dpl'),
   btnKeluar: $('#btn-keluar'),
+  pintu: $('#pintu'),
+  menu: $('#menu-balai'),
 };
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -54,9 +57,25 @@ function tanggalPanjang(iso) {
 }
 
 function selisihHari(a, b) {
-  const ms = Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`);
-  return Math.round(ms / 86400000);
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 }
+
+function geser(iso, delta) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
+
+/* pintu membuka menu */
+el.pintu.addEventListener('click', () => {
+  const buka = !el.menu.classList.contains('buka');
+  el.menu.classList.toggle('buka', buka);
+  el.pintu.classList.toggle('op', buka);
+  el.pintu.setAttribute('aria-expanded', String(buka));
+  if (buka) {
+    setTimeout(() => el.menu.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120);
+  }
+});
 
 el.btnKeluar.addEventListener('click', async () => {
   setBusy(el.btnKeluar, true, 'Keluar…');
@@ -70,21 +89,18 @@ el.btnKeluar.addEventListener('click', async () => {
 
   const { profile } = ctx;
   const hariIni = hariIniWIB();
-
   const namaDepan = profile.full_name.split(' ')[0];
+
   el.salam.textContent = `${salamWIB()}, ${namaDepan}`;
   el.tanggal.textContent = tanggalPanjang(hariIni);
-
   el.namaAtas.textContent = namaDepan;
   el.peran.textContent = profile.role === 'admin' ? 'Admin' : 'Anggota';
 
   el.nim.textContent = profile.nim;
-  el.prodi.textContent = profile.prodi || '—';
-  el.divisi.textContent = profile.divisi || '—';
-  el.proker.textContent = profile.proker || '—';
+  el.prodi.textContent = profile.prodi || '-';
+  el.divisi.textContent = profile.divisi || '-';
+  el.proker.textContent = profile.proker || '-';
   el.peranD.textContent = profile.role === 'admin' ? 'Admin (Sekretaris)' : 'Anggota';
-
-  if (profile.role === 'admin') el.kartuAdmin.hidden = false;
 
   el.infoPeriode.textContent =
     `Periode KKM ${tanggalPendek(APP.periodeMulai)} – ${tanggalPendek(APP.periodeSelesai)}`;
@@ -93,8 +109,7 @@ el.btnKeluar.addEventListener('click', async () => {
   const dalamPeriode = hariIni >= APP.periodeMulai && hariIni <= APP.periodeSelesai;
 
   if (!dalamPeriode) {
-    el.statusTeks.textContent = 'Di luar periode KKM';
-    el.statusNilai.textContent = '—';
+    el.statusNilai.textContent = 'Di luar periode';
     el.statusBadge.className = 'badge';
     el.statusBadge.textContent = 'Tutup';
     el.statusInfo.hidden = false;
@@ -116,35 +131,80 @@ el.btnKeluar.addEventListener('click', async () => {
       if (error) throw error;
 
       if (data) {
-        el.statusTeks.textContent = 'Sudah diisi';
+        const baris = Array.isArray(data) ? data[0] : data;
+        el.statusNilai.textContent = LABEL_STATUS[baris.status] || baris.status;
+        el.statusBadge.className = badgeStatus(baris.status);
+        el.statusBadge.textContent = baris.status;
         el.tautanPresensi.textContent = 'Ubah presensi hari ini';
-        el.statusNilai.textContent = LABEL_STATUS[data.status] || data.status;
-        el.statusBadge.className = badgeStatus(data.status);
-        el.statusBadge.textContent = data.status;
-        if (data.catatan) {
+        if (baris.catatan) {
           el.statusCatatan.hidden = false;
-          el.statusCatatan.textContent = `Catatan: ${data.catatan}`;
+          el.statusCatatan.textContent = `Catatan: ${baris.catatan}`;
         }
-        if (data.status === 'A') {
+        if (baris.status === 'A') {
           el.statusCatatan.hidden = false;
           el.statusCatatan.textContent =
-            'Status Alpa ditetapkan oleh Admin dan tidak dapat diubah sendiri.';
+            'Status Alpa ditetapkan Admin dan tidak dapat diubah sendiri.';
         }
       } else {
-        el.statusTeks.textContent = 'Belum diisi';
-        el.tautanPresensi.textContent = 'Isi presensi sekarang';
-        el.statusNilai.textContent = '—';
+        el.statusNilai.textContent = 'Belum diisi';
         el.statusBadge.className = 'badge badge--warn';
         el.statusBadge.textContent = 'Belum';
+        el.tautanPresensi.textContent = 'Isi presensi sekarang';
         el.statusInfo.textContent += ' Isi sebelum tengah malam.';
       }
     } catch {
-      el.statusTeks.textContent = 'Gagal memuat presensi';
-      el.statusNilai.textContent = '—';
+      el.statusNilai.textContent = 'Gagal dimuat';
       el.statusBadge.className = 'badge';
-      el.statusBadge.textContent = '—';
+      el.statusBadge.textContent = '-';
       setAlert(el.alert, 'error',
         'Data presensi hari ini tidak dapat dimuat. Periksa sinyal lalu muat ulang halaman.');
+    }
+  }
+
+  /* logbook terakhir milik sendiri */
+  try {
+    const { data } = await supabase
+      .from('logbook')
+      .select('tanggal, kegiatan')
+      .eq('user_id', profile.id)
+      .order('tanggal', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (data) {
+      const baris = Array.isArray(data) ? data[0] : data;
+      const potong = String(baris.kegiatan).length > 42
+        ? `${String(baris.kegiatan).slice(0, 42)}…`
+        : baris.kegiatan;
+      el.notaLogbook.textContent = `${tanggalPendek(baris.tanggal)} · ${potong}`;
+    }
+  } catch { /* papan tetap menampilkan teks awal */ }
+
+  /* ringkasan admin */
+  if (profile.role === 'admin') {
+    el.menuAdmin.hidden = false;
+    el.notaAdmin.hidden = false;
+
+    try {
+      const awalMinggu = geser(APP.periodeMulai,
+        Math.max(0, Math.floor(selisihHari(APP.periodeMulai, hariIni) / 7)) * 7);
+      const akhirMinggu = geser(awalMinggu, 6);
+
+      const [anggota, presensi, logbook] = await Promise.all([
+        supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'aktif'),
+        supabase.from('attendance').select('user_id', { count: 'exact', head: true }).eq('tanggal', hariIni),
+        supabase.from('logbook').select('id', { count: 'exact', head: true })
+          .gte('tanggal', awalMinggu).lte('tanggal', akhirMinggu),
+      ]);
+
+      const total = anggota.count ?? 0;
+      const sudah = presensi.count ?? 0;
+      const belum = Math.max(0, total - sudah);
+      const entri = logbook.count ?? 0;
+
+      el.notaAdminTeks.textContent =
+        `${belum} belum presensi · ${entri} entri logbook minggu ini`;
+    } catch {
+      el.notaAdminTeks.textContent = 'Ringkasan tidak dapat dimuat.';
     }
   }
 })();

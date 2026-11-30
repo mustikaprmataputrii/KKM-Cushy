@@ -7,7 +7,7 @@ import { APP } from '../config.js';
 
 tampilkanHalaman();
 
-$('#kontak-admin').textContent = `${APP.adminNama} — ${APP.adminEmail}`;
+$('#kontak-admin').textContent = `${APP.adminNama} · ${APP.adminEmail}`;
 
 const el = {
   judul: $('#judul'),
@@ -43,7 +43,7 @@ async function periksa({ senyap = false } = {}) {
     el.identitas.hidden = false;
     el.nama.textContent = profile.full_name;
     el.nim.textContent = profile.nim;
-    el.proker.textContent = profile.proker || '—';
+    el.proker.textContent = profile.proker || '-';
 
     if (profile.status === 'nonaktif') {
       el.judul.textContent = 'Akun dinonaktifkan';

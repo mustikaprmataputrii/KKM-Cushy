@@ -96,7 +96,7 @@ function renderRingkasan() {
     : hitung.H;
   const persen = Math.round((pembilang / tanggal.length) * 100);
   el.persen.textContent =
-    `Kehadiran ${persen}% — ${pembilang} dari ${tanggal.length} hari berjalan. ` +
+    `Kehadiran ${persen}% · ${pembilang} dari ${tanggal.length} hari berjalan. ` +
     `Perhitungan mengikuti rumus sementara dan dapat disesuaikan setelah DPL menetapkan.`;
 }
 

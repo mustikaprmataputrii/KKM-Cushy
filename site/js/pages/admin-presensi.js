@@ -1,4 +1,4 @@
-/* Admin — rekap presensi harian, mingguan, periode + koreksi */
+/* Admin · rekap presensi harian, mingguan, periode + koreksi */
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, $$, setAlert, clearAlert, setBusy } from '../ui.js';
@@ -174,7 +174,7 @@ function renderHarian() {
     tr.appendChild(tdNama);
 
     const tdDiv = document.createElement('td');
-    tdDiv.textContent = a.divisi || '—';
+    tdDiv.textContent = a.divisi || '-';
     tr.appendChild(tdDiv);
 
     const tdStatus = document.createElement('td');
@@ -182,7 +182,7 @@ function renderHarian() {
     const badge = document.createElement('span');
     badge.className = r ? (r.status === 'H' ? 'badge badge--ok'
       : r.status === 'A' ? 'badge badge--danger' : 'badge badge--warn') : 'badge';
-    badge.textContent = r ? r.status : '—';
+    badge.textContent = r ? r.status : '-';
     tdStatus.appendChild(badge);
     tr.appendChild(tdStatus);
 
@@ -277,7 +277,7 @@ function renderPeriode() {
       return td;
     };
     tr.append(
-      sel(a.full_name), sel(a.divisi || '—'),
+      sel(a.full_name), sel(a.divisi || '-'),
       sel(String(h.H), true), sel(String(h.I), true), sel(String(h.S), true),
       sel(String(h.A), true), sel(String(h.belum), true), sel(`${h.persen}%`, true),
     );
@@ -385,7 +385,7 @@ function render() {
 /* ----------------------------- koreksi ----------------------------- */
 function bukaEdit(anggota, tanggal, baris) {
   state.edit = { uid: anggota.id, tanggal, nama: anggota.full_name, nim: anggota.nim };
-  el.dlgInfo.textContent = `${anggota.full_name} (${anggota.nim}) — ${tanggalPendek(tanggal)}`;
+  el.dlgInfo.textContent = `${anggota.full_name} (${anggota.nim}) · ${tanggalPendek(tanggal)}`;
   el.fStatus.value = baris?.status || 'H';
   el.fCatatan.value = baris?.catatan || '';
   el.dlg.showModal();

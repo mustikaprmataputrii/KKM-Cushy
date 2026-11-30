@@ -1,4 +1,4 @@
-/* Admin — catatan policy brief semua proker + rangkuman */
+/* Admin · catatan policy brief semua proker + rangkuman */
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, setAlert, setBusy, clearAlert, tanggalPendek } from '../ui.js';

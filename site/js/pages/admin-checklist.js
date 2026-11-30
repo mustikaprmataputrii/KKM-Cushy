@@ -1,4 +1,4 @@
-/* Admin — checklist tagihan */
+/* Admin · checklist tagihan */
 import { supabase } from '../supabase.js';
 import { requireAdmin } from '../guard.js';
 import { $, $$, setAlert, clearAlert } from '../ui.js';
@@ -87,7 +87,7 @@ function barisCek(b, { tampilkanNama = false, nama = '' } = {}) {
 
   const namaEl = document.createElement('div');
   namaEl.className = 'checkrow__nama';
-  namaEl.textContent = tampilkanNama && nama ? `${nama} — ${labelJenis(b.jenis)}` : labelJenis(b.jenis);
+  namaEl.textContent = tampilkanNama && nama ? `${nama} · ${labelJenis(b.jenis)}` : labelJenis(b.jenis);
   utama.appendChild(namaEl);
 
   const ket = document.createElement('div');
