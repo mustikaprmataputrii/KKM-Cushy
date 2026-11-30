@@ -68,7 +68,26 @@ create table if not exists public.peserta_terdaftar (
 );
 
 -- ---------------------------------------------------------------------
--- 2. FUNGSI BANTU
+-- 2. TABEL PROFIL
+--    Dibuat lebih dulu karena is_admin() / is_aktif() / my_proker()
+--    membaca tabel ini, dan PostgreSQL memvalidasi isi fungsi saat dibuat.
+-- ---------------------------------------------------------------------
+create table if not exists public.profiles (
+  id         uuid primary key references auth.users(id) on delete cascade,
+  full_name  text not null,
+  nim        text not null unique check (nim ~ '^[0-9]{12}$'),
+  email      text not null unique,
+  prodi      text references public.ref_prodi(nama)  on update cascade,
+  divisi     text references public.ref_divisi(nama) on update cascade,
+  proker     text references public.ref_proker(nama) on update cascade,
+  role       text not null default 'anggota' check (role in ('anggota','admin')),
+  status     text not null default 'pending' check (status in ('pending','aktif','nonaktif')),
+  created_at timestamptz not null default now(),
+  constraint email_uin check (email = nim || '@student.uin-malang.ac.id')
+);
+
+-- ---------------------------------------------------------------------
+-- 3. FUNGSI BANTU
 -- ---------------------------------------------------------------------
 create or replace function public.periode_mulai() returns date
 language sql immutable as $$ select date '2026-12-27' $$;
@@ -114,22 +133,8 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
--- 3. PROFIL
+-- 4. PENDAFTARAN & KEBIJAKAN PROFIL
 -- ---------------------------------------------------------------------
-create table if not exists public.profiles (
-  id         uuid primary key references auth.users(id) on delete cascade,
-  full_name  text not null,
-  nim        text not null unique check (nim ~ '^[0-9]{12}$'),
-  email      text not null unique,
-  prodi      text references public.ref_prodi(nama)  on update cascade,
-  divisi     text references public.ref_divisi(nama) on update cascade,
-  proker     text references public.ref_proker(nama) on update cascade,
-  role       text not null default 'anggota' check (role in ('anggota','admin')),
-  status     text not null default 'pending' check (status in ('pending','aktif','nonaktif')),
-  created_at timestamptz not null default now(),
-  constraint email_uin check (email = nim || '@student.uin-malang.ac.id')
-);
-
 -- Profil dibuat otomatis saat registrasi.
 -- Nama, prodi, divisi, proker diambil dari daftar peserta resmi,
 -- BUKAN dari isian pengguna. Role selalu 'anggota', status selalu 'pending'.
@@ -196,7 +201,7 @@ grant  update (full_name, prodi, divisi, proker, status)
 grant  select on public.profiles to authenticated;
 
 -- ---------------------------------------------------------------------
--- 4. PRESENSI
+-- 5. PRESENSI
 -- ---------------------------------------------------------------------
 create table if not exists public.attendance (
   id         bigint generated always as identity primary key,
@@ -276,7 +281,7 @@ create policy att_delete on public.attendance
   for delete using (public.is_admin());
 
 -- ---------------------------------------------------------------------
--- 5. LOGBOOK
+-- 6. LOGBOOK
 -- ---------------------------------------------------------------------
 create table if not exists public.logbook (
   id           bigint generated always as identity primary key,
@@ -346,7 +351,7 @@ create policy log_delete on public.logbook
   );
 
 -- ---------------------------------------------------------------------
--- 6. CATATAN KASAR POLICY BRIEF
+-- 7. CATATAN KASAR POLICY BRIEF
 -- ---------------------------------------------------------------------
 create table if not exists public.pb_notes (
   id               bigint generated always as identity primary key,
@@ -448,7 +453,7 @@ create policy pbr_delete on public.pb_rangkuman
   for delete using (public.is_admin());
 
 -- ---------------------------------------------------------------------
--- 7. CHECKLIST TAGIHAN (HANYA ADMIN)
+-- 8. CHECKLIST TAGIHAN (HANYA ADMIN)
 -- ---------------------------------------------------------------------
 create table if not exists public.tagihan_checklist (
   id           bigint generated always as identity primary key,
@@ -484,7 +489,7 @@ create policy tagihan_admin on public.tagihan_checklist
   with check (public.is_admin());
 
 -- ---------------------------------------------------------------------
--- 8. BARIS TAGIHAN OTOMATIS SAAT AKUN DISETUJUI
+-- 9. BARIS TAGIHAN OTOMATIS SAAT AKUN DISETUJUI
 -- ---------------------------------------------------------------------
 create or replace function public.trg_seed_tagihan()
 returns trigger
@@ -508,7 +513,7 @@ create trigger profiles_seed_tagihan
   for each row execute function public.trg_seed_tagihan();
 
 -- ---------------------------------------------------------------------
--- 9. HAK AKSES
+-- 10. HAK AKSES
 -- ---------------------------------------------------------------------
 -- Tabel referensi boleh dibaca siapa saja (tidak mengandung data pribadi).
 alter table public.ref_prodi          enable row level security;

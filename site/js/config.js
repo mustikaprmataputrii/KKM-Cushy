@@ -13,8 +13,9 @@
    dalam folder ini.
    ===================================================================== */
 
-export const SUPABASE_URL = '';
-export const SUPABASE_ANON_KEY = '';
+export const SUPABASE_URL = 'https://hsuzoluxctsrdwbolqmr.supabase.co';
+export const SUPABASE_ANON_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzdXpvbHV4Y3RzcmR3Ym9scW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjMzNDcsImV4cCI6MjExMTU5OTM0N30.dr3oCrIK-mBLXUMyZ0So5tz4kV_jh_K6Emtwzj2vAqI';
 
 /* ---------------------------------------------------------------------
    Identitas kegiatan. Dipakai di header, PDF, dan pesan.
