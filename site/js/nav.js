@@ -8,14 +8,17 @@ const IKON = {
   logbook:
     '<path d="M5 4.2h9.6a3 3 0 0 1 3 3v12.6H8a3 3 0 0 1-3-3z"/>' +
     '<path d="M8.6 8.4h6.4M8.6 12h6.4"/>',
+  catatan:
+    '<path d="M5.5 3.8h9.2l4 4v12.4H5.5z"/><path d="M14.4 3.9v4.1h4"/>' +
+    '<path d="M8.4 12h7M8.4 15.6h5"/>',
 };
 
 const ADMIN = [
   { id: 'Anggota', href: '/admin/anggota.html', siap: true },
   { id: 'Presensi', href: '/admin/presensi.html', siap: true },
-  { id: 'Logbook', href: '/admin/logbook.html', siap: false },
-  { id: 'Policy Brief', href: '/admin/policy-brief.html', siap: false },
-  { id: 'Checklist', href: '/admin/checklist.html', siap: false },
+  { id: 'Logbook', href: '/admin/logbook.html', siap: true },
+  { id: 'Policy Brief', href: '/admin/policy-brief.html', siap: true },
+  { id: 'Checklist', href: '/admin/checklist.html', siap: true },
   { id: 'Ekspor', href: '/admin/ekspor.html', siap: true },
 ];
 
@@ -50,14 +53,15 @@ export function pasangNavAdmin(aktif) {
 }
 
 const TAB = [
-  { id: 'Beranda', href: '/beranda.html', label: 'Beranda' },
-  { id: 'Presensi', href: '/presensi.html', label: 'Presensi' },
-  { id: 'Logbook', href: '/logbook.html', label: 'Logbook' },
+  { id: 'Beranda', href: '/beranda.html', label: 'Beranda', ikon: 'beranda' },
+  { id: 'Presensi', href: '/presensi.html', label: 'Presensi', ikon: 'presensi' },
+  { id: 'Logbook', href: '/logbook.html', label: 'Logbook', ikon: 'logbook' },
+  { id: 'Catatan', href: '/policy-brief.html', label: 'Catatan', ikon: 'catatan' },
 ];
 
 /**
  * Pasang menu bawah ke elemen <nav id="tabbar">.
- * @param {'Beranda'|'Presensi'|'Logbook'} aktif
+ * @param {'Beranda'|'Presensi'|'Logbook'|'Catatan'} aktif
  */
 export function pasangTabbar(aktif) {
   const host = document.getElementById('tabbar');
@@ -77,8 +81,7 @@ export function pasangTabbar(aktif) {
     a.innerHTML =
       `<svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ` +
       `stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
-      `${IKON[t.id === 'Beranda' ? 'beranda' : t.id === 'Presensi' ? 'presensi' : 'logbook']}</svg>` +
-      `<span>${t.label}</span>`;
+      `${IKON[t.ikon]}</svg><span>${t.label}</span>`;
     inner.appendChild(a);
   }
 

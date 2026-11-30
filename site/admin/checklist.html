@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1A2D42">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Checklist Tagihan — Admin KKM</title>
+  <link rel="icon" href="/assets/icon-128.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__brand">
+        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="112" height="29">
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__user">
+        <strong id="nama-atas">Admin</strong>
+        <span>Sekretaris</span>
+      </div>
+    </div>
+  </header>
+
+  <nav id="adminnav"></nav>
+
+  <main class="app page">
+    <div class="page__head">
+      <h1>Checklist Tagihan</h1>
+      <p id="ringkas">Memuat…</p>
+    </div>
+
+    <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="Cakupan checklist">
+      <button role="tab" data-tab="kelompok" aria-selected="true">Kelompok</button>
+      <button role="tab" data-tab="anggota" aria-selected="false">Per anggota</button>
+    </div>
+
+    <section class="card" id="kartu-kelompok">
+      <h2 class="card__title">Dokumen kelompok</h2>
+      <div id="daftar-kelompok"></div>
+    </section>
+
+    <section class="card" id="kartu-anggota" hidden>
+      <h2 class="card__title">Rekap per anggota</h2>
+      <p class="hint" style="margin-top:0">
+        Tandai bila dokumen sudah dikumpulkan. Tanggal serah opsional.
+      </p>
+      <div id="daftar-anggota"></div>
+    </section>
+
+    <div class="row-actions" id="aksi-ekspor" style="margin-top:14px"></div>
+
+    <p class="footer-note">
+      Hanya Admin yang dapat melihat dan mengubah checklist ini.
+    </p>
+  </main>
+
+  <script type="module" src="/js/pages/admin-checklist.js"></script>
+</body>
+</html>

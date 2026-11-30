@@ -145,6 +145,263 @@ function ruangTandaTangan(doc, y, kiri, kanan) {
 /* =====================================================================
    1. LOG SHEET PRIBADI (format Panduan KKM)
    ===================================================================== */
+/* =====================================================================
+   7. CATATAN KASAR POLICY BRIEF
+   ===================================================================== */
+export async function unduhPolicyBrief(notes, rangkuman, proker, opsi = {}) {
+  const { jsPDF, autoTable } = await muatPdf();
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const margin = 15;
+
+  let y = kop(doc, {
+    judul: 'CATATAN KASAR POLICY BRIEF KKM',
+    sub: `${APP.desa} - KKM ${tanggalPendek(APP.periodeMulai)} s.d. ${tanggalPendek(APP.periodeSelesai)}`,
+    sub2: `Program kerja: ${proker}` + (opsi.penulis ? `  -  Dicatat oleh: ${opsi.penulis}` : ''),
+    margin,
+  });
+
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(8);
+  doc.setTextColor(...ABU);
+  doc.text(
+    'Catatan lapangan apa adanya. Dirapikan saat penyusunan policy brief.',
+    margin, y,
+  );
+  doc.setFont('helvetica', 'normal');
+  y += 5;
+
+  if (opsi.judul) {
+    doc.setFontSize(9.5);
+    doc.setTextColor(0);
+    doc.text(`Judul sementara: ${opsi.judul}`, margin, y);
+    y += 4;
+  }
+
+  autoTable(doc, {
+    startY: y,
+    margin: { left: margin, right: margin, bottom: 26 },
+    head: [['No', 'Tanggal', 'Temuan / catatan', 'Sumber / narasumber', 'Bukti']],
+    body: notes.length
+      ? notes.map((n, i) => [
+          String(i + 1),
+          angkaTanggal(n.tanggal),
+          n.temuan + (opsi.tampilkanPenulis && n.author_name ? `\n(${n.author_name})` : ''),
+          n.sumber || '-',
+          n.bukti || '-',
+        ])
+      : [['', '', 'Belum ada catatan', '', '']],
+    theme: 'grid',
+    styles: { fontSize: 8, cellPadding: 1.8, valign: 'top', overflow: 'linebreak', lineColor: [190, 200, 200] },
+    headStyles: { fillColor: NAVY, textColor: 255, halign: 'center', fontSize: 8 },
+    columnStyles: {
+      0: { cellWidth: 8, halign: 'center' },
+      1: { cellWidth: 16, halign: 'center' },
+      2: { cellWidth: 'auto' },
+      3: { cellWidth: 42 },
+      4: { cellWidth: 30 },
+    },
+  });
+
+  y = (doc.lastAutoTable?.finalY ?? y) + 7;
+
+  if (y > doc.internal.pageSize.getHeight() - 70) {
+    doc.addPage();
+    y = 25;
+  }
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(...NAVY);
+  doc.text('Rangkuman kasar', margin, y);
+  y += 4;
+
+  autoTable(doc, {
+    startY: y,
+    margin: { left: margin, right: margin, bottom: 24 },
+    theme: 'grid',
+    styles: { fontSize: 8.5, cellPadding: 2, valign: 'top', overflow: 'linebreak', lineColor: [190, 200, 200] },
+    columnStyles: { 0: { cellWidth: 48, fontStyle: 'bold', fillColor: [239, 243, 243] }, 1: { cellWidth: 'auto' } },
+    body: [
+      ['Masalah utama', rangkuman?.masalah || '-'],
+      ['Ide solusi / rekomendasi', rangkuman?.solusi || '-'],
+      ['Pihak yang dituju', rangkuman?.pihak_dituju || '-'],
+    ],
+  });
+
+  ruangTandaTangan(doc, (doc.lastAutoTable?.finalY ?? y), {
+    jabatan: 'Disusun oleh,\nSekretaris KKM',
+    nama: APP.sekretarisNama,
+  }, {
+    jabatan: 'Mengetahui,\nDosen Pembimbing Lapangan,',
+    nama: APP.dpl,
+  });
+
+  nomorHalaman(doc);
+  const akhiran = opsi.penulis ? `-${opsi.penulis.split(' ')[0]}` : '';
+  doc.save(`PolicyBrief-${proker.replace(/\s+/g, '')}${akhiran}-${capWaktu()}.pdf`);
+}
+
+/* =====================================================================
+   8. CHECKLIST TAGIHAN
+   ===================================================================== */
+export async function unduhChecklist({ kelompok, anggota, cek, jenisLabel }) {
+  const { jsPDF, autoTable } = await muatPdf();
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const margin = 14;
+  const lebar = doc.internal.pageSize.getWidth();
+
+  let y = kop(doc, {
+    judul: 'CHECKLIST DOKUMEN LAPORAN (TAGIHAN) KKM',
+    sub: `${APP.kelompok} - ${APP.semester}`,
+    sub2: `Lokasi: ${APP.desa}   ·   Periode: ${tanggalPendek(APP.periodeMulai)} s.d. ${tanggalPendek(APP.periodeSelesai)}   ·   DPL: ${APP.dpl}`,
+    margin,
+  });
+
+  const label = (j) => jenisLabel[j] || j;
+
+  autoTable(doc, {
+    startY: y,
+    margin: { left: margin, right: margin },
+    head: [['No', 'Kumpulan Dokumen Laporan', 'Sudah', 'Belum', 'Ket.']],
+    body: kelompok.map((r, i) => [
+      String(i + 1),
+      label(r.jenis),
+      r.sudah ? 'v' : '',
+      r.sudah ? '' : 'v',
+      [r.tanggal_serah ? tanggalPendek(r.tanggal_serah) : '', r.keterangan || '']
+        .filter(Boolean).join(' - ') || '-',
+    ]),
+    theme: 'grid',
+    styles: { fontSize: 9, cellPadding: 2, lineColor: [190, 200, 200] },
+    headStyles: { fillColor: NAVY, textColor: 255, halign: 'center' },
+    columnStyles: {
+      0: { cellWidth: 9, halign: 'center' },
+      1: { cellWidth: 'auto' },
+      2: { cellWidth: 16, halign: 'center' },
+      3: { cellWidth: 16, halign: 'center' },
+      4: { cellWidth: 46 },
+    },
+  });
+
+  y = (doc.lastAutoTable?.finalY ?? y) + 4;
+  doc.setFontSize(8);
+  doc.setTextColor(...ABU);
+  doc.text(
+    'Soft file diunggah ke siam.uin-malang.ac.id setelah disahkan DPL. Tautan video diserahkan paling lambat 7 hari setelah kegiatan berakhir.',
+    margin, y,
+  );
+  y += 6;
+
+  if (y > doc.internal.pageSize.getHeight() - 60) {
+    doc.addPage();
+    y = 22;
+  }
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(...NAVY);
+  doc.text('REKAP KELENGKAPAN TAGIHAN PER ANGGOTA', margin, y);
+  doc.setFont('helvetica', 'normal');
+  y += 3;
+
+  const kolom = ['logbook', 'video', 'publikasi', 'sertifikat', 'kontribusi_pb', 'paraf_dpl'];
+  const head = [['No', 'Nama', ...kolom.map((k) => label(k))]];
+  const body = anggota.map((a, i) => [
+    String(i + 1),
+    a.full_name,
+    ...kolom.map((k) => {
+      if (k === 'paraf_dpl') return '';
+      const v = cek.get(`${a.id}|${k}`);
+      return v?.sudah ? (v.tanggal_serah ? `v\n${angkaTanggal(v.tanggal_serah)}` : 'v') : '';
+    }),
+  ]);
+
+  autoTable(doc, {
+    startY: y,
+    margin: { left: margin, right: margin, bottom: 24 },
+    head,
+    body,
+    theme: 'grid',
+    styles: { fontSize: 7.5, cellPadding: 1.6, halign: 'center', valign: 'middle', lineColor: [190, 200, 200] },
+    headStyles: { fillColor: NAVY, textColor: 255, halign: 'center', fontSize: 7 },
+    columnStyles: {
+      0: { cellWidth: 8 },
+      1: { cellWidth: 'auto', halign: 'left' },
+      3: { cellWidth: 18 },
+      4: { cellWidth: 18 },
+      5: { cellWidth: 20 },
+      6: { cellWidth: 20 },
+      7: { cellWidth: 22 },
+      8: { cellWidth: 18 },
+    },
+  });
+
+  ruangTandaTangan(doc, (doc.lastAutoTable?.finalY ?? y), {
+    jabatan: 'Mengetahui cek dokumen oleh\nDosen Pembimbing Lapangan,',
+    nama: APP.dpl,
+  }, {
+    jabatan: 'Disusun oleh,\nSekretaris KKM,',
+    nama: APP.sekretarisNama,
+  });
+
+  nomorHalaman(doc);
+  doc.save(`ChecklistTagihan-${capWaktu()}.pdf`);
+}
+
+/* =====================================================================
+   9. LOGBOOK SELURUH ANGGOTA / PER ANGGOTA (admin)
+   ===================================================================== */
+export async function unduhLogbookGabungan({ anggota, entri }) {
+  const { jsPDF, autoTable } = await muatPdf();
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const margin = 13;
+
+  const y = kop(doc, {
+    judul: 'LOGBOOK HARIAN SELURUH ANGGOTA',
+    sub: `${APP.kelompok} - ${APP.desa}`,
+    sub2: `Periode ${tanggalPendek(APP.periodeMulai)} s.d. ${tanggalPendek(APP.periodeSelesai)}`,
+    margin,
+  });
+
+  autoTable(doc, {
+    startY: y,
+    margin: { left: margin, right: margin, bottom: 22 },
+    head: [['No', 'Hari/Tanggal', 'Nama', 'Kegiatan', 'Hasil', 'Tindak Lanjut']],
+    body: entri.length
+      ? entri.map((e, i) => [
+          String(i + 1),
+          `${namaHariSingkat(e.tanggal)}, ${tanggalPendek(e.tanggal)}`,
+          e.nama,
+          e.kegiatan,
+          e.hasil || '-',
+          e.tindak_lanjut || '-',
+        ])
+      : [['', '', '', 'Belum ada entri', '', '']],
+    theme: 'grid',
+    styles: { fontSize: 7.5, cellPadding: 1.5, valign: 'top', overflow: 'linebreak', lineColor: [190, 200, 200] },
+    headStyles: { fillColor: NAVY, textColor: 255, halign: 'center', fontSize: 7.5 },
+    columnStyles: {
+      0: { cellWidth: 8, halign: 'center' },
+      1: { cellWidth: 26 },
+      2: { cellWidth: 34 },
+      3: { cellWidth: 'auto' },
+      4: { cellWidth: 38 },
+      5: { cellWidth: 32 },
+    },
+  });
+
+  ruangTandaTangan(doc, (doc.lastAutoTable?.finalY ?? y), {
+    jabatan: 'Mengetahui,\nDosen Pembimbing Lapangan,',
+    nama: APP.dpl,
+  }, {
+    jabatan: 'Sekretaris KKM,',
+    nama: APP.sekretarisNama,
+  });
+
+  nomorHalaman(doc);
+  doc.save(`LogbookSemuaAnggota-${capWaktu()}.pdf`);
+}
+
 export async function unduhLogSheet(profil, entri) {
   const { jsPDF, autoTable } = await muatPdf();
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });

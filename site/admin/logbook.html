@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1A2D42">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Logbook Anggota — Admin KKM</title>
+  <link rel="icon" href="/assets/icon-128.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__brand">
+        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="112" height="29">
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__user">
+        <strong id="nama-atas">Admin</strong>
+        <span>Sekretaris</span>
+      </div>
+    </div>
+  </header>
+
+  <nav id="adminnav"></nav>
+
+  <main class="app page">
+    <div class="page__head">
+      <h1>Logbook Anggota</h1>
+      <p id="ringkas">Memuat…</p>
+    </div>
+
+    <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+    <div class="toolbar">
+      <div class="field">
+        <label for="f-anggota">Anggota</label>
+        <select id="f-anggota">
+          <option value="">Semua anggota</option>
+        </select>
+      </div>
+      <div class="field" id="wrap-periode">
+        <label for="f-hari">Tampilkan</label>
+        <select id="f-hari">
+          <option value="7">7 hari terakhir</option>
+          <option value="14">14 hari terakhir</option>
+          <option value="30">30 hari terakhir</option>
+          <option value="0">Seluruh periode</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stat-row" id="stat"></div>
+
+    <section class="card">
+      <h2 class="card__title">Belum mengisi</h2>
+      <p class="hint" id="kosong-info" style="margin-top:0">—</p>
+      <ul class="list" id="kosong">
+        <li class="empty">Memuat…</li>
+      </ul>
+    </section>
+
+
+    <h2 class="section-title">Entri logbook</h2>
+    <section class="card card--flat">
+      <ul class="list" id="daftar">
+        <li class="empty">Memuat…</li>
+      </ul>
+    </section>
+
+    <div class="row-actions" id="aksi-ekspor" style="margin-top:14px"></div>
+
+    <p class="footer-note">
+      Kunci logbook setelah DPL mengesahkan. Entri terkunci tidak dapat diubah anggota.
+    </p>
+  </main>
+
+  <script type="module" src="/js/pages/admin-logbook.js"></script>
+</body>
+</html>

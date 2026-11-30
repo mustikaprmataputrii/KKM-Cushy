@@ -46,6 +46,10 @@ export function hariIniWIB() {
   return fmtWIB.format(new Date());
 }
 
+export function tanggalSekarang() {
+  return fmtWIB.format(new Date());
+}
+
 /** '2026-12-27' -> 'Min, 27 Des 2026'. */
 export function tanggalPendek(iso) {
   if (!iso) return '—';

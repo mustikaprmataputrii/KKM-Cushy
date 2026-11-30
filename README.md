@@ -12,7 +12,7 @@ di Desa Sumbersari, Kec. Udanawu, Kab. Blitar.
 | **Admin** | Sri Mustika Indah Permata Putri (Sekretaris) |
 | **Ketua** | Muhammad Faiz Lidinillah |
 | **Stack** | HTML + CSS + JavaScript (ES modules, tanpa build) · Supabase · Cloudflare Pages |
-| **Status** | Fase 0–3 selesai (database, akun, presensi, logbook, admin & ekspor) |
+| **Status** | Fase 0–4 selesai — semua modul aplikasi jadi |
 
 ---
 
@@ -67,17 +67,18 @@ D:\SEMESTER 5\KKM\
         ├─ supabase.js, auth.js, guard.js, ui.js, nav.js  ✅
         ├─ lib\data.js, export.js                        ✅
         └─ pages\login.js, daftar.js, menunggu.js, beranda.js,
-                  presensi.js, logbook.js                 ✅
-                  admin-anggota.js, admin-presensi.js, admin-ekspor.js  ✅
+                  presensi.js, logbook.js, policy-brief.js   ✅
+                  admin-anggota.js, admin-presensi.js, admin-ekspor.js,
+                  admin-logbook.js, admin-checklist.js,
+                  admin-policy-brief.js                      ✅
 
-Halaman admin:
-    admin\anggota.html   (setujui/kelola akun)        ✅
-    admin\presensi.html  (harian/mingguan/periode)    ✅
-    admin\ekspor.html    (cadangan & dokumen)         ✅
-
-Belum dibuat (fase berikutnya):
-    ├─ policy-brief.html
-    └─ admin\logbook.html  policy-brief.html  checklist.html
+Halaman admin (semua aktif):
+    admin\anggota.html        setujui & kelola akun      ✅
+    admin\presensi.html       harian/mingguan/periode    ✅
+    admin\logbook.html        pantau & kunci entri       ✅
+    admin\policy-brief.html   catatan semua proker       ✅
+    admin\checklist.html      tagihan dokumen            ✅
+    admin\ekspor.html         cadangan & dokumen         ✅
 ```
 
 ---
@@ -198,7 +199,8 @@ Tambahan pengaman:
 | **1** ✅ | `config`, `guard`, CSS TRIVELA, masuk, daftar, menunggu, beranda | Bisa registrasi & login |
 | **2** ✅ | Presensi (H/I/S, kunci harian, A oleh Admin) + logbook (draf otomatis) | Fitur harian jalan |
 | **3** ✅ | Admin: persetujuan anggota, rekap harian/mingguan/periode, koreksi, ekspor PDF & Excel | Rekap & cetak |
-| **4** | Policy brief + checklist tagihan + logbook admin | Modul lengkap |
+| **4** ✅ | Policy brief (anggota + admin), checklist tagihan, pantau & kunci logbook | Semua modul lengkap |
+| **5** | Uji 15 skenario, deploy Cloudflare, latihan anggota | Go-live |
 | **5** | Uji 15 skenario, deploy, latihan anggota | Go-live |
 
 Target go-live **27 Desember 2026**. Cadangan jika terlambat: Google Form/Sheets.

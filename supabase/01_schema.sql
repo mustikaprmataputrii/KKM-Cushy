@@ -391,6 +391,7 @@ create policy pbn_insert on public.pb_notes
       and author_id = auth.uid()
       and proker = public.my_proker()
       and tanggal between public.periode_mulai() and public.periode_selesai()
+      and tanggal <= public.hari_ini()
     )
   );
 
@@ -445,8 +446,8 @@ create policy pbr_insert on public.pb_rangkuman
 drop policy if exists pbr_update on public.pb_rangkuman;
 create policy pbr_update on public.pb_rangkuman
   for update
-  using (public.is_admin() or (public.is_aktif() and proker = public.my_proker()))
-  with check (public.is_admin() or (public.is_aktif() and proker = public.my_proker()));
+  using (public.is_admin())
+  with check (public.is_admin());
 
 drop policy if exists pbr_delete on public.pb_rangkuman;
 create policy pbr_delete on public.pb_rangkuman
