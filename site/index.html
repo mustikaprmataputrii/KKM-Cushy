@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1A2D42">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Masuk — Web Administrasi KKM</title>
+  <link rel="icon" href="/assets/icon-128.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <noscript>
+    <div class="alert alert--warn" style="margin:16px">
+      Aplikasi ini memerlukan JavaScript. Aktifkan JavaScript di peramban Anda.
+    </div>
+  </noscript>
+
+  <main class="auth">
+    <img class="auth__logo" src="/assets/logo-trivela.png"
+         alt="TRIVELA — KKM Mandiri Integrasi" width="178" height="46">
+
+    <h1 class="auth__title">Web Administrasi KKM</h1>
+    <p class="auth__sub">Desa Sumbersari · Kec. Udanawu · Kab. Blitar</p>
+
+    <form id="form-masuk" class="card card--flat" novalidate>
+      <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+      <div class="field">
+        <label for="email">Email kampus</label>
+        <input id="email" name="email" type="email" inputmode="email"
+               autocomplete="username" autocapitalize="off" spellcheck="false"
+               placeholder="240605110xxx@student.uin-malang.ac.id" required>
+        <p class="hint">Gunakan email NIM Anda, bukan email pribadi.</p>
+      </div>
+
+      <div class="field">
+        <label for="password">Kata sandi</label>
+        <div class="input-group">
+          <input id="password" name="password" type="password"
+                 autocomplete="current-password" required minlength="8">
+          <button type="button" class="input-group__btn"
+                  data-toggle="password" data-target="password"
+                  aria-label="Tampilkan kata sandi">Lihat</button>
+        </div>
+      </div>
+
+      <button class="btn btn--primary" type="submit" id="btn-masuk">Masuk</button>
+
+      <p class="card__foot"><a href="#" id="lupa">Lupa kata sandi?</a></p>
+    </form>
+
+    <p class="auth__alt">Belum punya akun? <a href="/daftar.html">Daftar di sini</a></p>
+
+    <p class="auth__meta">
+      KKM Mandiri Integrasi · UIN Maulana Malik Ibrahim Malang<br>
+      Periode 27 Desember 2026 – 5 Februari 2027
+    </p>
+  </main>
+
+  <dialog id="dlg-lupa">
+    <h2>Lupa kata sandi</h2>
+    <p>Reset kata sandi dilakukan manual oleh Admin (Sekretaris KKM). Hubungi:</p>
+    <span class="sheet__code" id="kontak-admin"></span>
+    <p class="hint">Sertakan nama dan NIM Anda saat menghubungi. Demi keamanan,
+      kata sandi tidak dapat direset lewat halaman ini.</p>
+    <p>
+      <a class="btn btn--secondary btn--small" id="salin-kontak" href="#">Salin email</a>
+    </p>
+    <form method="dialog">
+      <button class="btn btn--primary">Mengerti</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>

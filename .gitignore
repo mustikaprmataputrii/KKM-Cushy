@@ -1,0 +1,26 @@
+# Jangan pernah commit kunci rahasia
+.env
+.env.*
+*.local.js
+site/js/config.local.js
+
+# Data peserta asli (nama + NIM) - simpan hanya di laptop
+*.local.sql
+
+# Dokumen internal KKM (surat, tanda tangan, proposal, notulen)
+/*.pdf
+/*.docx
+/*.doc
+/*.xlsx
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Log & cache
+*.log
+node_modules/
+.cache/

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1A2D42">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Presensi — KKM Desa Sumbersari</title>
+  <link rel="icon" href="/assets/icon-128.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__brand">
+        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="120" height="31">
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__user">
+        <strong id="nama-atas">…</strong>
+        <span id="peran">Anggota</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app page">
+    <div class="page__head">
+      <h1>Presensi</h1>
+      <p id="tanggal-hari-ini">—</p>
+    </div>
+
+    <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+    <section class="card" id="kartu-isi">
+      <h2 class="card__title">Kehadiran hari ini</h2>
+
+      <div class="segment" id="segment" role="group" aria-label="Pilih status kehadiran">
+        <button type="button" class="segment__btn" data-status="H" aria-pressed="false">
+          <strong>H</strong><span>Hadir</span>
+        </button>
+        <button type="button" class="segment__btn" data-status="I" aria-pressed="false">
+          <strong>I</strong><span>Izin</span>
+        </button>
+        <button type="button" class="segment__btn" data-status="S" aria-pressed="false">
+          <strong>S</strong><span>Sakit</span>
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="catatan">Catatan <span class="hint" id="catatan-wajib" style="display:inline"></span></label>
+        <textarea id="catatan" rows="3" maxlength="300"
+                  placeholder="Wajib diisi bila memilih Izin atau Sakit"></textarea>
+        <p class="hint" id="info-kunci">
+          Presensi hanya dapat diubah pada hari yang sama. Setelah tanggal berganti,
+          data terkunci.
+        </p>
+      </div>
+
+      <button class="btn btn--primary" type="button" id="btn-simpan">Simpan presensi</button>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Ringkasan saya</h2>
+      <div class="stats">
+        <div class="stat"><span class="stat__num" id="n-h">0</span><span class="stat__label">Hadir</span></div>
+        <div class="stat"><span class="stat__num" id="n-i">0</span><span class="stat__label">Izin</span></div>
+        <div class="stat"><span class="stat__num" id="n-s">0</span><span class="stat__label">Sakit</span></div>
+        <div class="stat"><span class="stat__num" id="n-a">0</span><span class="stat__label">Alpa</span></div>
+        <div class="stat"><span class="stat__num" id="n-b">0</span><span class="stat__label">Belum</span></div>
+      </div>
+      <p class="hint" id="persen-teks" style="margin-top:12px">—</p>
+    </section>
+
+    <h2 class="section-title">Riwayat presensi</h2>
+    <section class="card card--flat">
+      <ul class="list" id="riwayat">
+        <li class="empty">Memuat…</li>
+      </ul>
+    </section>
+
+    <p class="footer-note" id="info-periode">—</p>
+  </main>
+
+  <nav id="tabbar"></nav>
+
+  <script type="module" src="/js/pages/presensi.js"></script>
+</body>
+</html>

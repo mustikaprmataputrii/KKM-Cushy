@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1A2D42">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Daftar — Web Administrasi KKM</title>
+  <link rel="icon" href="/assets/icon-128.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <noscript>
+    <div class="alert alert--warn" style="margin:16px">
+      Aplikasi ini memerlukan JavaScript. Aktifkan JavaScript di peramban Anda.
+    </div>
+  </noscript>
+
+  <main class="auth">
+    <img class="auth__logo" src="/assets/logo-trivela.png"
+         alt="TRIVELA — KKM Mandiri Integrasi" width="178" height="46">
+
+    <h1 class="auth__title">Daftar Akun</h1>
+    <p class="auth__sub">Khusus 15 peserta KKM Desa Sumbersari</p>
+
+    <form id="form-daftar" class="card card--flat" novalidate>
+      <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+      <div class="field">
+        <label for="email">Email kampus</label>
+        <input id="email" name="email" type="email" inputmode="email"
+               autocomplete="username" autocapitalize="off" spellcheck="false"
+               placeholder="240605110xxx@student.uin-malang.ac.id" required>
+        <p class="hint">Format wajib: NIM 12 angka @student.uin-malang.ac.id</p>
+      </div>
+
+      <div class="field">
+        <label for="nim-preview-label">NIM terdeteksi</label>
+        <input id="nim-preview" type="text" value="—" readonly disabled>
+        <p class="hint">Nama, program studi, divisi, dan proker akan diisi otomatis
+          dari daftar peserta resmi.</p>
+      </div>
+
+      <div class="field">
+        <label for="password">Kata sandi</label>
+        <div class="input-group">
+          <input id="password" name="password" type="password"
+                 autocomplete="new-password" required minlength="8">
+          <button type="button" class="input-group__btn"
+                  data-toggle="password" data-target="password"
+                  aria-label="Tampilkan kata sandi">Lihat</button>
+        </div>
+        <p class="hint">Minimal 8 karakter. Gunakan kombinasi huruf dan angka.</p>
+      </div>
+
+      <div class="field">
+        <label for="password2">Ulangi kata sandi</label>
+        <input id="password2" name="password2" type="password"
+               autocomplete="new-password" required minlength="8">
+      </div>
+
+      <div class="field">
+        <label class="check">
+          <input id="setuju" name="setuju" type="checkbox" required>
+          <span>Saya bersedia data nama, NIM, email kampus, program studi, divisi,
+            dan proker saya digunakan untuk administrasi KKM.</span>
+        </label>
+      </div>
+
+      <button class="btn btn--primary" type="submit" id="btn-daftar">Daftar</button>
+    </form>
+
+    <p class="auth__alt">Sudah punya akun? <a href="/index.html">Masuk</a></p>
+  </main>
+
+  <script type="module" src="/js/pages/daftar.js"></script>
+</body>
+</html>

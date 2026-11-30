@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1A2D42">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Menunggu Persetujuan — KKM</title>
+  <link rel="icon" href="/assets/icon-128.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="auth">
+    <img class="auth__logo" src="/assets/logo-trivela.png"
+         alt="TRIVELA — KKM Mandiri Integrasi" width="160" height="41">
+
+    <section class="card wait" id="kartu">
+      <div class="spinner" id="spinner"></div>
+      <h1 id="judul">Memeriksa status akun…</h1>
+      <p id="pesan">Mohon tunggu sebentar.</p>
+
+      <dl class="identity" id="identitas" hidden>
+        <div class="identity__row"><dt>Nama</dt><dd id="nama">—</dd></div>
+        <div class="identity__row"><dt>NIM</dt><dd id="nim">—</dd></div>
+        <div class="identity__row"><dt>Proker</dt><dd id="proker">—</dd></div>
+      </dl>
+
+      <div class="alert alert--warn" id="alert" role="alert" style="margin-top:14px" hidden></div>
+
+      <div class="wait__actions">
+        <button class="btn btn--secondary" type="button" id="btn-cek">Periksa lagi</button>
+        <button class="btn btn--ghost" type="button" id="btn-keluar">Keluar</button>
+      </div>
+    </section>
+
+    <p class="auth__meta">
+      Bila sudah lebih dari 1×24 jam, hubungi Admin (Sekretaris KKM):<br>
+      <span id="kontak-admin"></span>
+    </p>
+  </main>
+
+  <script type="module" src="/js/pages/menunggu.js"></script>
+</body>
+</html>

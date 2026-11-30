@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1A2D42">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Beranda — KKM Desa Sumbersari</title>
+  <link rel="icon" href="/assets/icon-128.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__brand">
+        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="128" height="33">
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__user">
+        <strong id="nama-atas">…</strong>
+        <span id="peran">Anggota</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app page">
+    <div class="hello">
+      <h1 id="salam">Memuat…</h1>
+      <p id="tanggal-hari-ini">—</p>
+    </div>
+
+    <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+    <section class="card">
+      <h2 class="card__title">Presensi hari ini</h2>
+      <div class="status-line">
+        <div>
+          <div class="status-line__label" id="status-teks">Memuat…</div>
+          <div class="status-line__value" id="status-nilai">—</div>
+        </div>
+        <span class="badge" id="status-badge">—</span>
+      </div>
+      <p class="hint" id="status-catatan" hidden></p>
+      <p class="hint" id="status-info" hidden></p>
+      <a class="btn btn--secondary" href="/presensi.html" id="tautan-presensi"
+         style="margin-top:12px">Buka presensi</a>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Data peserta</h2>
+      <dl class="identity">
+        <div class="identity__row"><dt>NIM</dt><dd id="d-nim">—</dd></div>
+        <div class="identity__row"><dt>Program studi</dt><dd id="d-prodi">—</dd></div>
+        <div class="identity__row"><dt>Divisi</dt><dd id="d-divisi">—</dd></div>
+        <div class="identity__row"><dt>Proker</dt><dd id="d-proker">—</dd></div>
+        <div class="identity__row"><dt>Peran</dt><dd id="d-peran">—</dd></div>
+      </dl>
+    </section>
+
+    <h2 class="section-title">Menu</h2>
+    <div class="quick">
+      <a class="quick__item" href="/presensi.html">
+        <div><strong>Presensi</strong><span>Kehadiran H / I / S</span></div>
+        <span class="badge badge--ok">Hari ini</span>
+      </a>
+      <a class="quick__item" href="/logbook.html">
+        <div><strong>Logbook</strong><span>Jurnal harian</span></div>
+        <span class="badge badge--ok">Isi</span>
+      </a>
+      <div class="quick__item quick__item--soon" aria-disabled="true">
+        <div><strong>Policy Brief</strong><span>Catatan lapangan tim</span></div>
+        <span class="badge badge--soon">Fase 4</span>
+      </div>
+      <div class="quick__item quick__item--soon" aria-disabled="true">
+        <div><strong>Ekspor</strong><span>Unduh PDF pribadi</span></div>
+        <span class="badge badge--soon">Fase 3</span>
+      </div>
+    </div>
+
+    <section class="card" id="kartu-admin" hidden style="margin-top:14px">
+      <h2 class="card__title">Menu Admin</h2>
+      <p class="hint" style="margin-top:0">
+        Anda masuk sebagai Admin (Sekretaris). Menu pengelolaan anggota, rekap
+        presensi, dan checklist tagihan tersedia pada fase berikutnya.
+      </p>
+      <span class="badge badge--soon">Fase 3</span>
+    </section>
+
+    <div class="footer-note">
+      <p id="info-periode">—</p>
+      <p id="info-dpl">—</p>
+      <button class="btn btn--ghost btn--small" type="button" id="btn-keluar">Keluar</button>
+    </div>
+  </main>
+
+  <nav id="tabbar"></nav>
+
+  <script type="module" src="/js/pages/beranda.js"></script>
+</body>
+</html>

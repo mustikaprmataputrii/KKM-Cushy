@@ -1,0 +1,15 @@
+/*
+  Header keamanan untuk Cloudflare Pages.
+  Berlaku otomatis setelah deploy; tidak berpengaruh saat pratinjau lokal.
+*/
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=86400

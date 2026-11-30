@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1A2D42">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Logbook — KKM Desa Sumbersari</title>
+  <link rel="icon" href="/assets/icon-128.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__brand">
+        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="120" height="31">
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__user">
+        <strong id="nama-atas">…</strong>
+        <span id="peran">Anggota</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app page">
+    <div class="page__head">
+      <h1>Logbook harian</h1>
+      <p id="info-minggu">—</p>
+    </div>
+
+    <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+    <details class="card" id="panel-form" open>
+      <summary id="judul-form">Tambah entri</summary>
+      <div class="card__body">
+        <form id="form-logbook" novalidate>
+          <div class="field">
+            <label for="tanggal">Hari / tanggal</label>
+            <input id="tanggal" name="tanggal" type="date" required>
+            <p class="hint" id="tanggal-teks">—</p>
+          </div>
+
+          <div class="field">
+            <label for="kegiatan">Kegiatan</label>
+            <textarea id="kegiatan" name="kegiatan" rows="3" maxlength="500"
+                      placeholder="Contoh: Pendampingan pencatatan hasil panen melon"
+                      required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="hasil">Hasil</label>
+            <textarea id="hasil" name="hasil" rows="2" maxlength="1000"
+                      placeholder="Apa yang dihasilkan atau dipelajari?"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="tindak_lanjut">Tindak lanjut</label>
+            <textarea id="tindak_lanjut" name="tindak_lanjut" rows="2" maxlength="1000"
+                      placeholder="Rencana berikutnya atau hal yang perlu ditindaklanjuti"></textarea>
+          </div>
+
+          <div class="stack">
+            <button class="btn btn--primary" type="submit" id="btn-simpan">Simpan entri</button>
+            <button class="btn btn--ghost" type="button" id="btn-batal" hidden>Batal mengubah</button>
+          </div>
+          <p class="hint" id="info-kunci" style="margin-top:12px">
+            Entri dapat diubah selama belum dikunci Admin.
+          </p>
+        </form>
+      </div>
+    </details>
+
+    <h2 class="section-title">Entri saya</h2>
+    <section class="card card--flat">
+      <ul class="list" id="daftar">
+        <li class="empty">Memuat…</li>
+      </ul>
+    </section>
+
+    <p class="footer-note">
+      Draf tulisan disimpan otomatis di perangkat ini, sehingga tidak hilang bila sinyal terputus.
+    </p>
+  </main>
+
+  <nav id="tabbar"></nav>
+
+  <script type="module" src="/js/pages/logbook.js"></script>
+</body>
+</html>
