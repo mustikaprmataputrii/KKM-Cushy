@@ -10,6 +10,45 @@ const IKON = {
     '<path d="M8.6 8.4h6.4M8.6 12h6.4"/>',
 };
 
+const ADMIN = [
+  { id: 'Anggota', href: '/admin/anggota.html', siap: true },
+  { id: 'Presensi', href: '/admin/presensi.html', siap: true },
+  { id: 'Logbook', href: '/admin/logbook.html', siap: false },
+  { id: 'Policy Brief', href: '/admin/policy-brief.html', siap: false },
+  { id: 'Checklist', href: '/admin/checklist.html', siap: false },
+  { id: 'Ekspor', href: '/admin/ekspor.html', siap: true },
+];
+
+/**
+ * Pasang menu admin horizontal ke elemen <nav id="adminnav">.
+ * @param {string} aktif
+ */
+export function pasangNavAdmin(aktif) {
+  const host = document.getElementById('adminnav');
+  if (!host) return;
+
+  host.className = 'adminnav';
+  const inner = document.createElement('div');
+  inner.className = 'adminnav__inner';
+
+  for (const t of ADMIN) {
+    const a = document.createElement('a');
+    a.textContent = t.id;
+    if (t.siap) {
+      a.href = t.href;
+      if (t.id === aktif) a.setAttribute('aria-current', 'page');
+    } else {
+      a.href = '#';
+      a.setAttribute('aria-disabled', 'true');
+      a.title = 'Tersedia pada fase berikutnya';
+      a.addEventListener('click', (e) => e.preventDefault());
+    }
+    inner.appendChild(a);
+  }
+
+  host.replaceChildren(inner);
+}
+
 const TAB = [
   { id: 'Beranda', href: '/beranda.html', label: 'Beranda' },
   { id: 'Presensi', href: '/presensi.html', label: 'Presensi' },

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1A2D42">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Anggota — Admin KKM</title>
+  <link rel="icon" href="/assets/icon-128.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__brand">
+        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="112" height="29">
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__user">
+        <strong id="nama-atas">Admin</strong>
+        <span>Sekretaris</span>
+      </div>
+    </div>
+  </header>
+
+  <nav id="adminnav"></nav>
+
+  <main class="app page">
+    <div class="page__head">
+      <h1>Anggota</h1>
+      <p id="ringkas">Memuat data…</p>
+    </div>
+
+    <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="Status akun">
+      <button role="tab" data-tab="pending" aria-selected="true">Menunggu <span class="badge" id="c-pending">0</span></button>
+      <button role="tab" data-tab="aktif" aria-selected="false">Aktif <span class="badge" id="c-aktif">0</span></button>
+      <button role="tab" data-tab="nonaktif" aria-selected="false">Nonaktif <span class="badge" id="c-nonaktif">0</span></button>
+      <button role="tab" data-tab="belum" aria-selected="false">Belum daftar <span class="badge" id="c-belum">0</span></button>
+    </div>
+
+    <section class="card card--flat">
+      <ul class="list" id="daftar">
+        <li class="empty">Memuat…</li>
+      </ul>
+    </section>
+
+    <p class="footer-note">
+      Menyetujui akun otomatis membuat 5 baris checklist tagihan untuk anggota tersebut.
+    </p>
+  </main>
+
+  <dialog id="dlg-ubah" class="dialog-wide">
+    <h2>Ubah data anggota</h2>
+    <p id="dlg-nama" style="margin-bottom:12px">—</p>
+    <form id="form-ubah" novalidate>
+      <div class="field">
+        <label for="f-prodi">Program studi</label>
+        <select id="f-prodi"></select>
+      </div>
+      <div class="field">
+        <label for="f-divisi">Divisi</label>
+        <select id="f-divisi"></select>
+      </div>
+      <div class="field">
+        <label for="f-proker">Proker</label>
+        <select id="f-proker"></select>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn--ghost" id="dlg-batal">Batal</button>
+        <button type="submit" class="btn btn--primary" id="dlg-simpan">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/pages/admin-anggota.js"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@ import {
 } from '../ui.js';
 import { APP, PERSEN_MODE } from '../config.js';
 import { pasangTabbar } from '../nav.js';
+import { unduhPresensiPribadi } from '../lib/export.js';
 
 pasangTabbar('Presensi');
 
@@ -26,6 +27,7 @@ const el = {
   namaAtas: $('#nama-atas'),
   peran: $('#peran'),
   infoPeriode: $('#info-periode'),
+  btnUnduh: $('#btn-unduh'),
 };
 
 const state = {
@@ -96,6 +98,24 @@ function renderRingkasan() {
   el.persen.textContent =
     `Kehadiran ${persen}% — ${pembilang} dari ${tanggal.length} hari berjalan. ` +
     `Perhitungan mengikuti rumus sementara dan dapat disesuaikan setelah DPL menetapkan.`;
+}
+
+/** Angka ringkasan untuk keperluan ekspor. */
+function hitungAngka() {
+  const tanggal = tanggalSampaiHariIni();
+  const h = { H: 0, I: 0, S: 0, A: 0 };
+  for (const t of tanggal) {
+    const b = state.rows.get(t);
+    if (b && h[b.status] !== undefined) h[b.status] += 1;
+  }
+  const belum = Math.max(0, tanggal.length - (h.H + h.I + h.S + h.A));
+  const pembilang = PERSEN_MODE === 'HIS' ? h.H + h.I + h.S : h.H;
+  return {
+    ...h,
+    belum,
+    hari: tanggal.length,
+    persen: tanggal.length ? Math.round((pembilang / tanggal.length) * 100) : 0,
+  };
 }
 
 function renderRiwayat() {
@@ -305,6 +325,24 @@ el.btnSimpan.addEventListener('click', async () => {
     el.btnSimpan.textContent = state.rows.get(state.hariIni)
       ? 'Perbarui presensi'
       : 'Simpan presensi';
+  }
+});
+
+/* ----------------------------- unduh PDF ----------------------------- */
+el.btnUnduh.addEventListener('click', async () => {
+  if (!state.profile) return;
+  setBusy(el.btnUnduh, true, 'Menyiapkan…');
+  try {
+    const tanggal = tanggalSampaiHariIni().slice().reverse();
+    const baris = tanggal.map((t) => {
+      const r = state.rows.get(t);
+      return { tanggal: t, status: r?.status || null, catatan: r?.catatan || null };
+    });
+    await unduhPresensiPribadi(state.profile, baris, hitungAngka());
+  } catch {
+    setAlert(el.alert, 'error', 'Gagal membuat PDF. Periksa sinyal lalu coba lagi.');
+  } finally {
+    setBusy(el.btnUnduh, false);
   }
 });
 

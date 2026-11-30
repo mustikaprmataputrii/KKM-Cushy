@@ -12,7 +12,7 @@ di Desa Sumbersari, Kec. Udanawu, Kab. Blitar.
 | **Admin** | Sri Mustika Indah Permata Putri (Sekretaris) |
 | **Ketua** | Muhammad Faiz Lidinillah |
 | **Stack** | HTML + CSS + JavaScript (ES modules, tanpa build) · Supabase · Cloudflare Pages |
-| **Status** | Fase 0–2 selesai (database, akun, presensi, logbook) |
+| **Status** | Fase 0–3 selesai (database, akun, presensi, logbook, admin & ekspor) |
 
 ---
 
@@ -65,13 +65,19 @@ D:\SEMESTER 5\KKM\
     └─ js\
         ├─ config.js         ← isi URL & anon key di sini
         ├─ supabase.js, auth.js, guard.js, ui.js, nav.js  ✅
+        ├─ lib\data.js, export.js                        ✅
         └─ pages\login.js, daftar.js, menunggu.js, beranda.js,
                   presensi.js, logbook.js                 ✅
+                  admin-anggota.js, admin-presensi.js, admin-ekspor.js  ✅
+
+Halaman admin:
+    admin\anggota.html   (setujui/kelola akun)        ✅
+    admin\presensi.html  (harian/mingguan/periode)    ✅
+    admin\ekspor.html    (cadangan & dokumen)         ✅
 
 Belum dibuat (fase berikutnya):
     ├─ policy-brief.html
-    └─ admin\anggota.html  presensi.html  logbook.html
-             policy-brief.html  checklist.html  ekspor.html
+    └─ admin\logbook.html  policy-brief.html  checklist.html
 ```
 
 ---
@@ -191,8 +197,8 @@ Tambahan pengaman:
 | **0** ✅ | Skema SQL + seed + RLS | Database siap, 15 peserta terdaftar |
 | **1** ✅ | `config`, `guard`, CSS TRIVELA, masuk, daftar, menunggu, beranda | Bisa registrasi & login |
 | **2** ✅ | Presensi (H/I/S, kunci harian, A oleh Admin) + logbook (draf otomatis) | Fitur harian jalan |
-| **3** | Rekap Admin + ekspor PDF/Excel | Rekap & cetak |
-| **4** | Policy brief + checklist tagihan | Modul lengkap |
+| **3** ✅ | Admin: persetujuan anggota, rekap harian/mingguan/periode, koreksi, ekspor PDF & Excel | Rekap & cetak |
+| **4** | Policy brief + checklist tagihan + logbook admin | Modul lengkap |
 | **5** | Uji 15 skenario, deploy, latihan anggota | Go-live |
 
 Target go-live **27 Desember 2026**. Cadangan jika terlambat: Google Form/Sheets.

@@ -6,6 +6,7 @@ import {
 } from '../ui.js';
 import { APP } from '../config.js';
 import { pasangTabbar } from '../nav.js';
+import { unduhLogSheet } from '../lib/export.js';
 
 pasangTabbar('Logbook');
 
@@ -26,6 +27,7 @@ const el = {
   infoMinggu: $('#info-minggu'),
   namaAtas: $('#nama-atas'),
   peran: $('#peran'),
+  btnUnduh: $('#btn-unduh'),
 };
 
 const state = {
@@ -330,6 +332,23 @@ for (const kolom of [el.kegiatan, el.hasil, el.tindak, el.tanggal]) {
   kolom.addEventListener('change', simpanDraf);
 }
 el.tanggal.addEventListener('change', perbaruiTanggalTeks);
+
+/* ----------------------------- unduh log sheet ----------------------------- */
+el.btnUnduh.addEventListener('click', async () => {
+  if (!state.profile) return;
+  if (!state.entri.length) {
+    setAlert(el.alert, 'info', 'Belum ada entri untuk diekspor.');
+    return;
+  }
+  setBusy(el.btnUnduh, true, 'Menyiapkan…');
+  try {
+    await unduhLogSheet(state.profile, state.entri);
+  } catch {
+    setAlert(el.alert, 'error', 'Gagal membuat PDF. Periksa sinyal lalu coba lagi.');
+  } finally {
+    setBusy(el.btnUnduh, false);
+  }
+});
 
 /* ----------------------------- mulai ----------------------------- */
 (async () => {

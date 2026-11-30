@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1A2D42">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Rekap Presensi — Admin KKM</title>
+  <link rel="icon" href="/assets/icon-128.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__brand">
+        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="112" height="29">
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__user">
+        <strong id="nama-atas">Admin</strong>
+        <span>Sekretaris</span>
+      </div>
+    </div>
+  </header>
+
+  <nav id="adminnav"></nav>
+
+  <main class="app page">
+    <div class="page__head">
+      <h1>Rekap Presensi</h1>
+      <p id="ringkas">Memuat…</p>
+    </div>
+
+    <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="Jenis rekap">
+      <button role="tab" data-view="harian" aria-selected="true">Harian</button>
+      <button role="tab" data-view="mingguan" aria-selected="false">Mingguan</button>
+      <button role="tab" data-view="periode" aria-selected="false">Periode</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="field">
+        <label for="f-proker">Proker</label>
+        <select id="f-proker">
+          <option value="">Semua proker</option>
+        </select>
+      </div>
+      <div class="field" id="wrap-tanggal">
+        <label for="f-tanggal">Tanggal</label>
+        <input type="date" id="f-tanggal">
+        <p class="hint" id="tanggal-teks">—</p>
+      </div>
+      <div class="field" id="wrap-minggu" hidden>
+        <label for="f-minggu">Minggu</label>
+        <select id="f-minggu"></select>
+      </div>
+    </div>
+
+    <div id="aksi-harian" class="stack" style="margin-bottom:14px">
+      <button class="btn btn--secondary" type="button" id="btn-alpa">
+        Tandai Alpa semua yang belum mengisi
+      </button>
+    </div>
+
+    <section class="card card--flat">
+      <div class="tablewrap" id="tabel">
+        <p class="empty">Memuat…</p>
+      </div>
+    </section>
+
+    <div class="row-actions" id="aksi-ekspor" style="margin-top:14px"></div>
+
+    <p class="footer-note" id="catatan-rumus" hidden>—</p>
+  </main>
+
+  <dialog id="dlg-edit" class="dialog-wide">
+    <h2>Koreksi presensi</h2>
+    <p id="dlg-info" style="margin-bottom:12px">—</p>
+    <form id="form-edit" novalidate>
+      <div class="field">
+        <label for="f-status">Status</label>
+        <select id="f-status">
+          <option value="H">H — Hadir</option>
+          <option value="I">I — Izin</option>
+          <option value="S">S — Sakit</option>
+          <option value="A">A — Alpa</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-catatan">Catatan</label>
+        <textarea id="f-catatan" rows="3" maxlength="300"
+                  placeholder="Wajib untuk Izin/Sakit"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn--ghost" id="dlg-batal">Batal</button>
+        <button type="submit" class="btn btn--primary" id="dlg-simpan">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/pages/admin-presensi.js"></script>
+</body>
+</html>
