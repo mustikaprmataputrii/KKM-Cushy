@@ -5,9 +5,6 @@ import {
   $, setAlert, setBusy, hariIniWIB, tanggalPendek, LABEL_STATUS, badgeStatus,
 } from '../ui.js';
 import { APP } from '../config.js';
-import { pasangTabbar } from '../nav.js';
-
-pasangTabbar('Beranda');
 
 const el = {
   salam: $('#salam'),
@@ -15,11 +12,13 @@ const el = {
   alert: $('#alert'),
   statusNilai: $('#status-nilai'),
   statusBadge: $('#status-badge'),
+  statusHari: $('#status-hari'),
   statusCatatan: $('#status-catatan'),
   statusInfo: $('#status-info'),
   tautanPresensi: $('#tautan-presensi'),
   namaAtas: $('#nama-atas'),
   peran: $('#peran'),
+  namaPapan: $('#nama-papan'),
   nim: $('#d-nim'),
   prodi: $('#d-prodi'),
   divisi: $('#d-divisi'),
@@ -33,7 +32,9 @@ const el = {
   infoDpl: $('#info-dpl'),
   btnKeluar: $('#btn-keluar'),
   pintu: $('#pintu'),
-  menu: $('#menu-balai'),
+  laci: $('#laci'),
+  tutupLaci: $('#tutup-laci'),
+  tirai: $('#tirai'),
 };
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -66,15 +67,39 @@ function geser(iso, delta) {
   return d.toISOString().slice(0, 10);
 }
 
-/* pintu membuka menu */
-el.pintu.addEventListener('click', () => {
-  const buka = !el.menu.classList.contains('buka');
-  el.menu.classList.toggle('buka', buka);
-  el.pintu.classList.toggle('op', buka);
-  el.pintu.setAttribute('aria-expanded', String(buka));
-  if (buka) {
-    setTimeout(() => el.menu.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120);
+/* ----------------------------- laci menu ----------------------------- */
+let fokusSebelumnya = null;
+
+function bukaLaci() {
+  fokusSebelumnya = document.activeElement;
+  el.laci.classList.add('buka');
+  el.laci.setAttribute('aria-hidden', 'false');
+  el.pintu.classList.add('op');
+  el.pintu.setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => el.tutupLaci.focus(), 60);
+}
+
+function tutupLaci() {
+  el.laci.classList.remove('buka');
+  el.laci.setAttribute('aria-hidden', 'true');
+  el.pintu.classList.remove('op');
+  el.pintu.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+  if (fokusSebelumnya && typeof fokusSebelumnya.focus === 'function') {
+    fokusSebelumnya.focus();
   }
+}
+
+el.pintu.addEventListener('click', () => {
+  if (el.laci.classList.contains('buka')) tutupLaci();
+  else bukaLaci();
+});
+el.tutupLaci.addEventListener('click', tutupLaci);
+el.tirai.addEventListener('click', tutupLaci);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && el.laci.classList.contains('buka')) tutupLaci();
 });
 
 el.btnKeluar.addEventListener('click', async () => {
@@ -83,6 +108,7 @@ el.btnKeluar.addEventListener('click', async () => {
   window.location.replace('/index.html');
 });
 
+/* ----------------------------- isi papan ----------------------------- */
 (async () => {
   const ctx = await requireAktif();
   if (!ctx) return;
@@ -95,6 +121,7 @@ el.btnKeluar.addEventListener('click', async () => {
   el.tanggal.textContent = tanggalPanjang(hariIni);
   el.namaAtas.textContent = namaDepan;
   el.peran.textContent = profile.role === 'admin' ? 'Admin' : 'Anggota';
+  el.namaPapan.textContent = profile.full_name;
 
   el.nim.textContent = profile.nim;
   el.prodi.textContent = profile.prodi || '-';
@@ -103,7 +130,7 @@ el.btnKeluar.addEventListener('click', async () => {
   el.peranD.textContent = profile.role === 'admin' ? 'Admin (Sekretaris)' : 'Anggota';
 
   el.infoPeriode.textContent =
-    `Periode KKM ${tanggalPendek(APP.periodeMulai)} – ${tanggalPendek(APP.periodeSelesai)}`;
+    `${tanggalPendek(APP.periodeMulai)} - ${tanggalPendek(APP.periodeSelesai)}`;
   el.infoDpl.textContent = `DPL: ${APP.dpl}`;
 
   const dalamPeriode = hariIni >= APP.periodeMulai && hariIni <= APP.periodeSelesai;
@@ -112,14 +139,15 @@ el.btnKeluar.addEventListener('click', async () => {
     el.statusNilai.textContent = 'Di luar periode';
     el.statusBadge.className = 'badge';
     el.statusBadge.textContent = 'Tutup';
+    el.statusHari.textContent = '-';
     el.statusInfo.hidden = false;
     el.statusInfo.textContent =
       `Presensi dibuka ${tanggalPendek(APP.periodeMulai)} sampai ${tanggalPendek(APP.periodeSelesai)}.`;
     el.tautanPresensi.hidden = true;
   } else {
     const hariKe = selisihHari(APP.periodeMulai, hariIni) + 1;
-    el.statusInfo.hidden = false;
-    el.statusInfo.textContent = `Hari ke-${hariKe} dari 41 hari kegiatan.`;
+    el.statusHari.textContent = `ke-${hariKe} dari 41`;
+    el.statusInfo.hidden = true;
 
     try {
       const { data, error } = await supabase
@@ -138,7 +166,7 @@ el.btnKeluar.addEventListener('click', async () => {
         el.tautanPresensi.textContent = 'Ubah presensi hari ini';
         if (baris.catatan) {
           el.statusCatatan.hidden = false;
-          el.statusCatatan.textContent = `Catatan: ${baris.catatan}`;
+          el.statusCatatan.textContent = baris.catatan;
         }
         if (baris.status === 'A') {
           el.statusCatatan.hidden = false;
@@ -150,7 +178,6 @@ el.btnKeluar.addEventListener('click', async () => {
         el.statusBadge.className = 'badge badge--warn';
         el.statusBadge.textContent = 'Belum';
         el.tautanPresensi.textContent = 'Isi presensi sekarang';
-        el.statusInfo.textContent += ' Isi sebelum tengah malam.';
       }
     } catch {
       el.statusNilai.textContent = 'Gagal dimuat';
@@ -172,12 +199,12 @@ el.btnKeluar.addEventListener('click', async () => {
       .maybeSingle();
     if (data) {
       const baris = Array.isArray(data) ? data[0] : data;
-      const potong = String(baris.kegiatan).length > 42
-        ? `${String(baris.kegiatan).slice(0, 42)}…`
+      const potong = String(baris.kegiatan).length > 46
+        ? `${String(baris.kegiatan).slice(0, 46)}...`
         : baris.kegiatan;
       el.notaLogbook.textContent = `${tanggalPendek(baris.tanggal)} · ${potong}`;
     }
-  } catch { /* papan tetap menampilkan teks awal */ }
+  } catch { /* biarkan teks awal */ }
 
   /* ringkasan admin */
   if (profile.role === 'admin') {
@@ -202,7 +229,7 @@ el.btnKeluar.addEventListener('click', async () => {
       const entri = logbook.count ?? 0;
 
       el.notaAdminTeks.textContent =
-        `${belum} belum presensi · ${entri} entri logbook minggu ini`;
+        `${belum} belum presensi, ${entri} entri logbook minggu ini`;
     } catch {
       el.notaAdminTeks.textContent = 'Ringkasan tidak dapat dimuat.';
     }

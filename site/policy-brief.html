@@ -9,14 +9,16 @@
   <title>Catatan Policy Brief · KKM Desa Sumbersari</title>
   <link rel="icon" href="/assets/icon-128.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="preload" href="/assets/fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/caveat-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar__inner">
-      <div class="topbar__brand">
-        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="120" height="31">
-      </div>
+      <a class="topbar__brand" href="/beranda.html" style="text-decoration:none">
+        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="104" height="27">
+      </a>
       <div class="topbar__spacer"></div>
       <div class="topbar__user">
         <strong id="nama-atas">…</strong>
@@ -27,82 +29,82 @@
 
   <main class="app page">
     <div class="page__head">
-      <h1>Catatan Kasar Policy Brief</h1>
+      <h1>Catatan Policy Brief</h1>
       <p>Catat temuan lapangan apa adanya. Dirapikan nanti saat menyusun policy brief.</p>
     </div>
 
     <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
 
-    <h2 class="section-title">Rangkuman tim</h2>
-    <section class="card">
-      <div class="stack">
-        <div class="summary-card">
-          <h3>Masalah utama</h3>
-          <p id="r-masalah" class="kosong">Belum diisi</p>
+    <div class="gabus">
+      <section class="card" aria-label="Rangkuman tim">
+        <h2 class="card__title">Rangkuman tim</h2>
+        <div class="stack">
+          <div class="summary-card">
+            <h3>Masalah utama</h3>
+            <p id="r-masalah" class="kosong">Belum diisi</p>
+          </div>
+          <div class="summary-card">
+            <h3>Ide solusi / rekomendasi</h3>
+            <p id="r-solusi" class="kosong">Belum diisi</p>
+          </div>
+          <div class="summary-card">
+            <h3>Pihak yang dituju</h3>
+            <p id="r-pihak" class="kosong">Belum diisi</p>
+          </div>
         </div>
-        <div class="summary-card">
-          <h3>Ide solusi / rekomendasi</h3>
-          <p id="r-solusi" class="kosong">Belum diisi</p>
+        <p class="hint" id="r-info" style="margin-top:10px">
+          Rangkuman diisi bersama menjelang akhir KKM.
+        </p>
+      </section>
+
+      <details class="card" id="panel-form">
+        <summary id="judul-form">Tambah catatan</summary>
+        <div class="card__body">
+          <form id="form-catatan" novalidate>
+            <div class="field">
+              <label for="tanggal">Tanggal</label>
+              <input id="tanggal" type="date" required>
+              <p class="hint" id="tanggal-teks">-</p>
+            </div>
+            <div class="field">
+              <label for="judul">Judul sementara <span class="hint" style="display:inline">(opsional)</span></label>
+              <input id="judul" type="text" maxlength="120"
+                     placeholder="Misal: Pencatatan panen melon masih manual">
+            </div>
+            <div class="field">
+              <label for="temuan">Temuan / catatan</label>
+              <textarea id="temuan" rows="4" maxlength="2000" required
+                        placeholder="Masalah, data, kondisi, atau usulan warga"></textarea>
+            </div>
+            <div class="field">
+              <label for="sumber">Sumber / narasumber</label>
+              <input id="sumber" type="text" maxlength="120"
+                     placeholder="Misal: Pak Slamet (mitra melon)">
+            </div>
+            <div class="field">
+              <label for="bukti">Bukti</label>
+              <input id="bukti" type="text" maxlength="200"
+                     placeholder="Nama file atau tautan Google Drive">
+            </div>
+            <div class="stack">
+              <button class="btn btn--primary" type="submit" id="btn-simpan">Simpan catatan</button>
+              <button class="btn btn--ghost" type="button" id="btn-batal" hidden>Batal mengubah</button>
+            </div>
+          </form>
         </div>
-        <div class="summary-card">
-          <h3>Pihak yang dituju</h3>
-          <p id="r-pihak" class="kosong">Belum diisi</p>
-        </div>
+      </details>
+
+      <div class="row-actions" style="margin:14px 0 10px">
+        <span class="badge" id="jumlah" style="background:var(--paper);color:var(--ink)">0</span>
+        <button class="btn btn--secondary btn--small" type="button" id="btn-unduh">
+          Unduh PDF catatan saya
+        </button>
       </div>
-      <p class="hint" id="r-info" style="margin-top:12px">
-        Rangkuman diisi bersama menjelang akhir KKM. Hanya Admin yang dapat mengubahnya.
-      </p>
-    </section>
 
-    <details class="card" id="panel-form">
-      <summary id="judul-form">Tambah catatan</summary>
-      <div class="card__body">
-        <form id="form-catatan" novalidate>
-          <div class="field">
-            <label for="tanggal">Tanggal</label>
-            <input id="tanggal" type="date" required>
-            <p class="hint" id="tanggal-teks">-</p>
-          </div>
-          <div class="field">
-            <label for="judul">Judul sementara <span class="hint" style="display:inline">(opsional)</span></label>
-            <input id="judul" type="text" maxlength="120"
-                   placeholder="Misal: Pencatatan panen melon masih manual">
-          </div>
-          <div class="field">
-            <label for="temuan">Temuan / catatan</label>
-            <textarea id="temuan" rows="4" maxlength="2000" required
-                      placeholder="Masalah, data, kondisi, atau usulan warga"></textarea>
-          </div>
-          <div class="field">
-            <label for="sumber">Sumber / narasumber</label>
-            <input id="sumber" type="text" maxlength="120"
-                   placeholder="Misal: Pak Slamet (mitra melon)">
-          </div>
-          <div class="field">
-            <label for="bukti">Bukti</label>
-            <input id="bukti" type="text" maxlength="200"
-                   placeholder="Nama file atau tautan Google Drive">
-          </div>
-          <div class="stack">
-            <button class="btn btn--primary" type="submit" id="btn-simpan">Simpan catatan</button>
-            <button class="btn btn--ghost" type="button" id="btn-batal" hidden>Batal mengubah</button>
-          </div>
-        </form>
-      </div>
-    </details>
-
-    <h2 class="section-title">Catatan tim <span class="badge" id="jumlah">0</span></h2>
-    <div class="row-actions" style="margin:-4px 0 10px">
-      <button class="btn btn--secondary btn--small" type="button" id="btn-unduh">
-        Unduh PDF catatan saya
-      </button>
-    </div>
-
-    <section class="card card--flat">
       <ul class="list" id="daftar">
         <li class="empty">Memuat…</li>
       </ul>
-    </section>
+    </div>
 
     <p class="footer-note">
       Anggota satu tim dapat melihat semua catatan timnya, tetapi hanya dapat

@@ -9,14 +9,15 @@
   <title>Logbook · KKM Desa Sumbersari</title>
   <link rel="icon" href="/assets/icon-128.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icon-128.png">
+  <link rel="preload" href="/assets/fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar__inner">
-      <div class="topbar__brand">
-        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="120" height="31">
-      </div>
+      <a class="topbar__brand" href="/beranda.html" style="text-decoration:none">
+        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="104" height="27">
+      </a>
       <div class="topbar__spacer"></div>
       <div class="topbar__user">
         <strong id="nama-atas">…</strong>
@@ -26,64 +27,66 @@
   </header>
 
   <main class="app page">
-    <div class="page__head">
-      <h1>Logbook harian</h1>
-      <p id="info-minggu">-</p>
+    <div class="buku">
+      <section class="buku__halaman buku__halaman--garis" aria-label="Formulir logbook">
+        <h1 class="buku__judul">Logbook harian</h1>
+        <p class="hint" id="info-minggu">-</p>
+
+        <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+
+        <details class="card" id="panel-form" open>
+          <summary id="judul-form">Tambah entri</summary>
+          <div class="card__body">
+            <form id="form-logbook" novalidate>
+              <div class="field">
+                <label for="tanggal">Hari / tanggal</label>
+                <input id="tanggal" name="tanggal" type="date" required>
+                <p class="hint" id="tanggal-teks">-</p>
+              </div>
+
+              <div class="field">
+                <label for="kegiatan">Kegiatan</label>
+                <textarea id="kegiatan" name="kegiatan" rows="3" maxlength="500"
+                          placeholder="Contoh: Pendampingan pencatatan hasil panen melon"
+                          required></textarea>
+              </div>
+
+              <div class="field">
+                <label for="hasil">Hasil</label>
+                <textarea id="hasil" name="hasil" rows="2" maxlength="1000"
+                          placeholder="Apa yang dihasilkan atau dipelajari?"></textarea>
+              </div>
+
+              <div class="field">
+                <label for="tindak_lanjut">Tindak lanjut</label>
+                <textarea id="tindak_lanjut" name="tindak_lanjut" rows="2" maxlength="1000"
+                          placeholder="Rencana berikutnya atau hal yang perlu ditindaklanjuti"></textarea>
+              </div>
+
+              <div class="stack">
+                <button class="btn btn--primary" type="submit" id="btn-simpan">Simpan entri</button>
+                <button class="btn btn--ghost" type="button" id="btn-batal" hidden>Batal mengubah</button>
+              </div>
+              <p class="hint" id="info-kunci" style="margin-top:10px">
+                Entri dapat diubah selama belum dikunci Admin.
+              </p>
+            </form>
+          </div>
+        </details>
+      </section>
+
+      <section class="buku__halaman" aria-label="Daftar entri">
+        <h2 class="buku__judul">Entri saya</h2>
+        <div class="row-actions" style="margin:-4px 0 12px">
+          <button class="btn btn--secondary btn--small" type="button" id="btn-unduh">
+            Unduh log sheet (PDF)
+          </button>
+        </div>
+        <ul class="list" id="daftar">
+          <li class="empty">Memuat…</li>
+        </ul>
+      </section>
     </div>
-
-    <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
-
-    <details class="card" id="panel-form" open>
-      <summary id="judul-form">Tambah entri</summary>
-      <div class="card__body">
-        <form id="form-logbook" novalidate>
-          <div class="field">
-            <label for="tanggal">Hari / tanggal</label>
-            <input id="tanggal" name="tanggal" type="date" required>
-            <p class="hint" id="tanggal-teks">-</p>
-          </div>
-
-          <div class="field">
-            <label for="kegiatan">Kegiatan</label>
-            <textarea id="kegiatan" name="kegiatan" rows="3" maxlength="500"
-                      placeholder="Contoh: Pendampingan pencatatan hasil panen melon"
-                      required></textarea>
-          </div>
-
-          <div class="field">
-            <label for="hasil">Hasil</label>
-            <textarea id="hasil" name="hasil" rows="2" maxlength="1000"
-                      placeholder="Apa yang dihasilkan atau dipelajari?"></textarea>
-          </div>
-
-          <div class="field">
-            <label for="tindak_lanjut">Tindak lanjut</label>
-            <textarea id="tindak_lanjut" name="tindak_lanjut" rows="2" maxlength="1000"
-                      placeholder="Rencana berikutnya atau hal yang perlu ditindaklanjuti"></textarea>
-          </div>
-
-          <div class="stack">
-            <button class="btn btn--primary" type="submit" id="btn-simpan">Simpan entri</button>
-            <button class="btn btn--ghost" type="button" id="btn-batal" hidden>Batal mengubah</button>
-          </div>
-          <p class="hint" id="info-kunci" style="margin-top:12px">
-            Entri dapat diubah selama belum dikunci Admin.
-          </p>
-        </form>
-      </div>
-    </details>
-
-    <h2 class="section-title">Entri saya</h2>
-    <div class="row-actions" style="margin:-4px 0 10px">
-      <button class="btn btn--secondary btn--small" type="button" id="btn-unduh">
-        Unduh log sheet (PDF)
-      </button>
-    </div>
-    <section class="card card--flat">
-      <ul class="list" id="daftar">
-        <li class="empty">Memuat…</li>
-      </ul>
-    </section>
 
     <p class="footer-note">
       Draf tulisan disimpan otomatis di perangkat ini, sehingga tidak hilang bila sinyal terputus.

@@ -3,7 +3,7 @@ import { supabase } from '../supabase.js';
 import { requireAktif } from '../guard.js';
 import {
   $, $$, setAlert, clearAlert, setBusy, hariIniWIB, tanggalPendek,
-  LABEL_STATUS, badgeStatus,
+  LABEL_STATUS,
 } from '../ui.js';
 import { APP, PERSEN_MODE } from '../config.js';
 import { pasangTabbar } from '../nav.js';
@@ -20,7 +20,6 @@ const el = {
   catatanWajib: $('#catatan-wajib'),
   infoKunci: $('#info-kunci'),
   btnSimpan: $('#btn-simpan'),
-  kartuIsi: $('#kartu-isi'),
   nH: $('#n-h'), nI: $('#n-i'), nS: $('#n-s'), nA: $('#n-a'), nB: $('#n-b'),
   persen: $('#persen-teks'),
   riwayat: $('#riwayat'),
@@ -121,53 +120,52 @@ function hitungAngka() {
 function renderRiwayat() {
   const tanggal = tanggalSampaiHariIni();
   const gabungan = new Set([...tanggal, ...state.rows.keys()]);
-  const daftar = Array.from(gabungan).sort().reverse();
+  const daftar = Array.from(gabungan).sort();
 
   el.riwayat.replaceChildren();
 
   if (!daftar.length) {
-    const li = document.createElement('li');
-    li.className = 'empty';
-    li.textContent = `Belum ada riwayat. Periode KKM dimulai ${tanggalPendek(APP.periodeMulai)}.`;
-    el.riwayat.appendChild(li);
+    const kosong = document.createElement('p');
+    kosong.className = 'empty';
+    kosong.textContent = `Belum ada riwayat. Periode KKM dimulai ${tanggalPendek(APP.periodeMulai)}.`;
+    el.riwayat.appendChild(kosong);
     return;
+  }
+
+  /* sel kosong di awal supaya tanggal jatuh pada kolom hari yang benar */
+  const hariPertama = new Date(`${daftar[0]}T00:00:00Z`).getUTCDay();
+  for (let i = 0; i < hariPertama; i++) {
+    const kosong = document.createElement('span');
+    kosong.className = 'hari hari--luar';
+    el.riwayat.appendChild(kosong);
   }
 
   for (const t of daftar) {
     const baris = state.rows.get(t);
 
-    const li = document.createElement('li');
-    li.className = 'list__item';
+    const sel = document.createElement('span');
+    sel.className = 'hari';
+    if (baris) sel.classList.add(`c-${baris.status}`);
+    else sel.classList.add('hari--kosong');
+    if (t === state.hariIni) sel.classList.add('hari--ini');
 
-    const utama = document.createElement('div');
-    utama.className = 'list__main';
+    const tgl = document.createElement('span');
+    tgl.className = 'hari__tgl';
+    tgl.textContent = String(Number(t.slice(8, 10)));
+    sel.appendChild(tgl);
 
-    const tanggalEl = document.createElement('div');
-    tanggalEl.className = 'list__date';
-    tanggalEl.textContent = tanggalPendek(t) + (t === state.hariIni ? ' · hari ini' : '');
-    utama.appendChild(tanggalEl);
+    const status = document.createElement('span');
+    status.className = 'hari__status';
+    status.textContent = baris ? baris.status : '·';
+    sel.appendChild(status);
 
-    if (baris?.catatan) {
-      const catatan = document.createElement('div');
-      catatan.className = 'list__note';
-      catatan.textContent = baris.catatan;
-      utama.appendChild(catatan);
-    }
+    const label = baris
+      ? `${LABEL_STATUS[baris.status] || baris.status}${baris.catatan ? `: ${baris.catatan}` : ''}`
+      : 'Belum mengisi';
+    sel.title = `${tanggalPendek(t)} - ${label}`;
+    sel.setAttribute('aria-label', `${tanggalPendek(t)}: ${label}`);
 
-    const sisi = document.createElement('div');
-    sisi.className = 'list__side';
-    const badge = document.createElement('span');
-    if (baris) {
-      badge.className = badgeStatus(baris.status);
-      badge.textContent = LABEL_STATUS[baris.status] || baris.status;
-    } else {
-      badge.className = 'badge';
-      badge.textContent = 'Belum';
-    }
-    sisi.appendChild(badge);
-
-    li.append(utama, sisi);
-    el.riwayat.appendChild(li);
+    el.riwayat.appendChild(sel);
   }
 }
 
