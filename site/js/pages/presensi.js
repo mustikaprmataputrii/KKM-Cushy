@@ -350,7 +350,7 @@ el.btnUnduh.addEventListener('click', async () => {
 (async () => {
   const ctx = await requireAktif();
   if (!ctx) return;
-  pasangShell({ profile: ctx.profile, aktif: 'Presensi' });
+  pasangShell({ profile: ctx.profile, aktif: 'Presensi', dalam: true });
 
   state.profile = ctx.profile;  el.tanggal.textContent = tanggalPendek(state.hariIni);
   el.infoPeriode.textContent =

@@ -241,7 +241,7 @@ el.dlgBatal.addEventListener('click', () => el.dlg.close());
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  pasangShell({ profile: ctx.profile, aktif: 'Anggota' });
+  pasangShell({ profile: ctx.profile, aktif: 'Anggota', dalam: true });
 
   try {
     await muat();

@@ -1,99 +1,877 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#1A2D42">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Masuk · Web Administrasi KKM Sumbersari</title>
-  <link rel="icon" href="/assets/icon-128.png" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/icon-128.png">
-  <link rel="preload" href="/assets/fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/special-elite-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/tema.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#14110d">
+<meta name="robots" content="noindex, nofollow">
+<title>Balai Desa Sumbersari · KKM</title>
+<link rel="icon" href="/assets/icon-128.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon-128.png">
+<link rel="preload" href="/assets/fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/special-elite-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/foto/desa-udara.webp" as="image" type="image/webp">
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:700;font-display:swap;src:url('/assets/fonts/fraunces-700.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:600;font-display:swap;src:url('/assets/fonts/fraunces-600.woff2') format('woff2')}
+@font-face{font-family:'Caveat';font-style:normal;font-weight:600;font-display:swap;src:url('/assets/fonts/caveat-600.woff2') format('woff2')}
+@font-face{font-family:'Special Elite';font-style:normal;font-weight:400;font-display:swap;src:url('/assets/fonts/special-elite-400.woff2') format('woff2')}
+
+*{box-sizing:border-box}
+:root{--ink:#1F3A5F;--red:#B3261E;--paper:#f3e9d2;--cream:#fbf5e4;--line:#c9b78f;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;min-height:100%;background:#14110d;font-family:'Special Elite',monospace;color:var(--ink)}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit}
+.pg{position:fixed;inset:0;overflow:auto;padding:64px 20px 96px}
+.pg.sc{padding:0;overflow:hidden}
+
+/* ---------- HUD ---------- */
+.hud{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px;pointer-events:none;flex-wrap:wrap}
+.hud>*{pointer-events:auto}
+.hud .r{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hud .t{color:#fff6e0;text-shadow:0 1px 8px rgba(0,0,0,.7);font:700 17px Fraunces,serif;padding:10px 6px}
+.hb{background:rgba(24,18,12,.62);color:#f6ecd6;border:1px solid rgba(246,236,214,.35);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;font-size:14px}
+.hb:hover{background:rgba(24,18,12,.8)}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:6;width:max-content;max-width:calc(100% - 24px);text-align:center;color:#fff6e0;font-size:13px;background:rgba(24,18,12,.55);border:1px solid rgba(246,236,214,.25);border-radius:999px;padding:8px 14px}
+#depan .hint{bottom:auto;top:70px}
+@media(max-width:700px){#depan .hint{top:auto;bottom:12px}}
+
+/* ---------- auth ---------- */
+#auth{background:#1d2a17;z-index:40}
+#auth.out{opacity:0;transition:opacity 1.3s ease;pointer-events:none}
+#world{position:absolute;left:0;top:0;background:var(--a) 0 0/100% 100% no-repeat;transform-origin:0 0;will-change:transform}
+#wc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.vig{position:absolute;inset:0;z-index:2;pointer-events:none;transition:opacity 1.6s;background:linear-gradient(90deg,rgba(8,16,8,.5),rgba(8,16,8,0) 55%)}
+#auth.go .vig{opacity:0}
+.am{position:absolute;inset:0;z-index:3;pointer-events:none;display:flex;align-items:center;padding:0 6vw;overflow:auto}
+.am>*{pointer-events:auto}
+.ac{width:min(400px,100%);margin:auto 0;background:rgba(16,24,12,.86);border:1px solid rgba(255,244,214,.22);border-radius:14px;padding:26px 24px 20px;color:#fff6e0;box-shadow:0 30px 60px rgba(0,0,0,.45);backdrop-filter:blur(4px)}
+.ac.dis{pointer-events:none;-webkit-mask-image:linear-gradient(100deg,transparent calc(var(--d)*1% - 25%),#000 calc(var(--d)*1%));mask-image:linear-gradient(100deg,transparent calc(var(--d)*1% - 25%),#000 calc(var(--d)*1%))}
+.ac h1{font-size:30px;margin:0 0 2px;color:#fff6e0}
+.ac .sb2{font-size:13px;color:#e3d6b4;margin-bottom:16px}
+.ac .tabs{display:flex;gap:4px;background:rgba(0,0,0,.28);padding:4px;border-radius:10px;margin-bottom:14px}
+.ac .tabs button{flex:1;border:0;background:transparent;color:#e3d6b4;padding:10px;border-radius:7px;cursor:pointer;min-height:44px;font-size:15px}
+.ac .tabs button.on{background:#f3e9d2;color:#2b1a0e}
+.ac label{display:block;font-size:13px;color:#e3d6b4;margin-top:8px}
+.ac input{width:100%;margin:4px 0 2px;padding:11px 12px;font-size:16px;color:#fff6e0;background:rgba(255,250,235,.1);border:1px solid rgba(255,250,235,.32);border-radius:8px;min-height:44px}
+.ac input:focus{outline:2px solid #e9b949;outline-offset:1px}
+.ac .go{width:100%;margin-top:16px;border:0;border-radius:8px;background:#e9b949;color:#2b1a0e;font-size:16px;min-height:48px;cursor:pointer;font-weight:bold}
+.ac .go:hover{background:#f3c862}
+.ac .go[disabled]{opacity:.6;cursor:progress}
+.ac .er{color:#ffb4a8;min-height:20px;font-size:13px;margin-top:10px}
+.ac .nt2{font-size:11px;color:#bfb394;margin-top:6px}
+@media(max-width:700px){.am{justify-content:center;padding:0 14px}.vig{background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(6,14,6,.6) 100%),linear-gradient(0deg,rgba(8,16,8,.5),transparent 70%)}}
+
+#cap{position:absolute;left:0;right:0;bottom:11vh;z-index:4;text-align:center;color:#fff8e4;font:700 clamp(18px,2.6vw,28px) Fraunces,serif;text-shadow:0 2px 16px rgba(0,0,0,.8);padding:0 20px;opacity:0;transition:opacity .6s;pointer-events:none}
+#scr{position:absolute;inset:0;z-index:5;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;outline:none}
+#scr::-webkit-scrollbar{display:none}
+#scs{height:900vh}
+#sh{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:4;color:#fff6e0;font-size:13px;text-align:center;text-shadow:0 1px 8px #000;opacity:0;transition:opacity .8s;pointer-events:none}
+#sh.on{opacity:1}
+#sh i{display:block;width:22px;height:34px;margin:0 auto 6px;border:2px solid #fff6e0;border-radius:12px;position:relative}
+#sh i::after{content:'';position:absolute;left:50%;top:6px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:#fff6e0;animation:ws 1.6s infinite}
+@keyframes ws{to{transform:translateY(12px);opacity:0}}
+#prg{position:absolute;right:10px;top:20%;bottom:20%;width:3px;z-index:4;background:rgba(255,255,255,.2);border-radius:3px;opacity:0;transition:opacity .6s}
+#prg.on{opacity:1}
+#prg i{display:block;height:100%;background:#e9b949;transform-origin:top;transform:scaleY(0);border-radius:3px}
+#hf{position:absolute;pointer-events:none;opacity:0;--m:25;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 calc(var(--m)*1%),transparent calc(var(--m)*1% + 22%));mask-image:radial-gradient(ellipse at 50% 50%,#000 calc(var(--m)*1%),transparent calc(var(--m)*1% + 22%))}
+#depan .sign,#depan .door{transition:opacity .9s}
+#depan.tr .sign,#depan.tr .door,#depan.tr .hud,#depan.tr .hint{opacity:0}
+#jb{position:absolute;right:12px;bottom:12px;z-index:6;display:flex;gap:8px}
+
+/* ---------- panorama ---------- */
+.pano{position:absolute;inset:0;overflow:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:#14110d}
+.pano::-webkit-scrollbar{display:none}
+.pw{position:relative;width:max(100vw,calc(100dvh * 1.7915));aspect-ratio:2576/1438;container-type:inline-size;user-select:none;-webkit-user-select:none}
+.ph{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.rays{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(110% 80% at 95% 0%,rgba(255,224,150,.3),transparent 62%);animation:br 9s ease-in-out infinite alternate}
+@keyframes br{to{opacity:.55}}
+.arrive{transform-origin:38% 62%;animation:arr 2.8s cubic-bezier(.16,.8,.2,1)}
+@keyframes arr{from{transform:scale(1.5)}}
+.dive{transform:scale(4.8);filter:brightness(1.12);transition:transform 1.9s cubic-bezier(.55,0,.85,.45),filter 1.9s}
+.walk{transform-origin:45% 62%;animation:wk 2.4s cubic-bezier(.16,.8,.2,1)}
+@keyframes wk{from{transform:scale(1.3);filter:blur(8px) brightness(1.35)}}
+#flash{position:fixed;inset:0;z-index:50;background:#fff1d6;opacity:0;pointer-events:none;transition:opacity .6s}
+#flash.on{opacity:1}
+
+/* ---------- pintu ---------- */
+.door{position:absolute;left:32.8%;top:49.3%;width:10.8%;height:24.5%;border:0;padding:0;cursor:pointer;background:rgba(255,222,150,0);border-radius:2px;animation:dg 2.6s ease-in-out infinite;transition:background .25s}
+.door:hover,.door:focus-visible{background:rgba(255,226,160,.22);outline:2px solid rgba(255,238,200,.85)}
+@keyframes dg{50%{box-shadow:0 0 3cqw .6cqw rgba(255,206,120,.55),inset 0 0 2cqw rgba(255,226,160,.25)}}
+.door .dl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;background:rgba(24,18,12,.7);color:#fff6e0;padding:.5cqw 1.1cqw;border-radius:99px;font-size:max(12px,1cqw);border:1px solid rgba(255,244,214,.4)}
+
+/* ---------- papan + id card ---------- */
+.sign{position:absolute;left:23.5cqw;top:37.6cqw;width:42cqw;height:18cqw;transform:perspective(1700px) rotateY(6deg);transform-origin:20% 50%;
+ --wood:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01 .42' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .04 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+ --cork:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .13 0 0 0 0 .05 0 0 0 .85 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E")}
+.sign>*{position:absolute}
+.gshadow{left:1cqw;top:16cqw;width:31cqw;height:2.2cqw;background:radial-gradient(ellipse,rgba(0,0,0,.5),transparent 70%);filter:blur(.4cqw)}
+.post,.gpost,.arm,.brace{background:var(--wood),linear-gradient(90deg,#7b4f2a,#a57445 45%,#6a4224);box-shadow:.15cqw .2cqw .5cqw rgba(0,0,0,.4)}
+.post{width:1.5cqw;top:15.2cqw;height:2.8cqw}.p1{left:4cqw}.p2{left:19.5cqw}
+.board{left:0;top:0;width:25cqw;height:16cqw;padding:.9cqw;background:var(--wood),linear-gradient(135deg,#a77646,#80532c 60%,#93633a);border-radius:.35cqw;box-shadow:0 .5cqw 1.1cqw rgba(0,0,0,.5),inset 0 .1cqw .1cqw rgba(255,230,180,.45)}
+.bh{height:2cqw;margin-bottom:.5cqw;display:flex;align-items:center;justify-content:center;font:700 1.1cqw Fraunces,serif;letter-spacing:.2em;color:#f0dcb4;background:var(--wood),linear-gradient(#5b3a1d,#472c14);border-radius:.2cqw;text-shadow:0 -.08cqw 0 rgba(0,0,0,.7),0 .08cqw 0 rgba(255,230,180,.25);box-shadow:inset 0 .15cqw .4cqw rgba(0,0,0,.5)}
+.cork{height:calc(100% - 2.5cqw);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.9cqw;padding:1cqw .9cqw;background:var(--cork),linear-gradient(#c4955f,#b3834e);border-radius:.2cqw;box-shadow:inset 0 .2cqw .7cqw rgba(0,0,0,.55);overflow:hidden}
+.pa{position:relative!important;background:#fbf7ea;font:.72cqw/1.25 'Special Elite',monospace;color:#2a2a2a;padding:.75cqw .6cqw .4cqw;box-shadow:.12cqw .25cqw .5cqw rgba(0,0,0,.4);overflow:hidden}
+.pa b{display:block;white-space:nowrap;font-size:.8cqw;color:#1b2f4d;margin-bottom:.25cqw}
+.pa::before{content:'';position:absolute;left:50%;top:.2cqw;width:.8cqw;height:.8cqw;margin-left:-.4cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8c,#b3261e 55%,#6d130d);box-shadow:.1cqw .2cqw .25cqw rgba(0,0,0,.5)}
+.r1{transform:rotate(-1.4deg)}.r2{transform:rotate(1.1deg)}.r3{transform:rotate(.9deg)}.r4{transform:rotate(-1deg)}
+.r2::before{background:radial-gradient(circle at 35% 30%,#9fd0ff,#1f5fa8 55%,#0f2f57)}
+.r3::before{background:radial-gradient(circle at 35% 30%,#bfeaa0,#3b8a2c 55%,#1c4a14)}
+.bar{display:block;height:.55cqw;background:#ddd5bd;border-radius:9px;margin:.3cqw 0;overflow:hidden}
+.bar i{display:block;height:100%;background:#b3261e}
+.gpost{left:28.2cqw;top:0;width:1.5cqw;height:18cqw;border-radius:.2cqw}
+.arm{left:28.2cqw;top:.2cqw;width:9.2cqw;height:1.1cqw;border-radius:.2cqw}
+.brace{left:29.7cqw;top:1.3cqw;width:4.4cqw;height:4.4cqw;clip-path:polygon(0 100%,0 84%,84% 0,100% 0,100% 16%,16% 100%);box-shadow:none}
+.idc{left:36.5cqw;top:1.4cqw;width:0;height:0;transform-origin:0 0;cursor:pointer;outline:none;filter:drop-shadow(.2cqw .5cqw .5cqw rgba(0,0,0,.4))}
+.idc>*{position:absolute}
+.hook{left:-.5cqw;top:-.5cqw;width:1cqw;height:1cqw;border-radius:50%;border:.22cqw solid #c7cad0;box-shadow:inset 0 0 .2cqw rgba(0,0,0,.4)}
+.lan{left:-.7cqw;top:0;width:1.4cqw;height:2cqw;background:repeating-linear-gradient(135deg,#b5643c 0 .35cqw,#8c4a28 .35cqw .7cqw)}
+.card{left:-5.4cqw;top:1.9cqw;width:10.8cqw;height:13.6cqw;border-radius:.8cqw;transform-origin:50% 0;background:#2a2622;padding:.38cqw;display:flex;flex-direction:column;box-shadow:inset 0 0 0 .08cqw rgba(255,214,150,.35)}
+.card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%);background-size:260% 100%;background-position:calc(50% + var(--sh,0)*1%) 0}
+.clip{left:4.1cqw;top:-.3cqw;width:2.6cqw;height:.9cqw;border-radius:.3cqw;background:linear-gradient(#d8dbe0,#8f949c);z-index:2}
+.cp{flex:1;display:flex;flex-direction:column;border-radius:.55cqw;overflow:hidden;background:linear-gradient(165deg,#fbf3df,#ecdcb8);padding-bottom:.5cqw}
+.ch{background:var(--wood),linear-gradient(#8c5a2e,#64401f);padding:.8cqw .3cqw .55cqw;text-align:center;color:#fbefd2;border-bottom:.2cqw solid #b5643c}
+.ch b{display:block;font:700 max(10px,1.15cqw)/1 Fraunces,serif;letter-spacing:.16em}
+.ch small{display:block;font-size:max(6px,.46cqw);letter-spacing:.1em;margin-top:.3cqw;opacity:.9}
+.cm{display:flex;gap:.6cqw;align-items:center;padding:.7cqw .7cqw 0}
+.pt{flex:0 0 3.3cqw;height:3.3cqw;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#d98a5c,#b5643c 60%,#7a3b1e);color:#fff4dc;font:700 max(10px,1.2cqw) Fraunces,serif;border:.18cqw solid #2a2622;box-shadow:0 0 0 .12cqw #d9b277}
+.cx{min-width:0}.cr{display:inline-block;background:#4f7a35;color:#f5f0d8;font-size:max(7px,.52cqw);letter-spacing:.14em;padding:.2cqw .55cqw;border-radius:99px}
+.cx dl,.pd{margin:.35cqw 0 0}.pd{margin:.45cqw .7cqw 0}
+.card dt{font-size:max(6px,.42cqw);letter-spacing:.12em;text-transform:uppercase;color:#7a6a4c}
+.card dd{margin:0;font-size:max(8px,.72cqw);color:#2a2622;font-weight:bold;overflow-wrap:anywhere}
+.cn{margin:.7cqw .7cqw 0;font:700 max(10px,1.05cqw)/1.15 Fraunces,serif;color:#3a2412;overflow-wrap:anywhere;white-space:normal}
+.cn[data-l="1"]{font-size:max(9px,.9cqw)}.cn[data-l="2"]{font-size:max(8px,.78cqw)}.cn[data-l="3"]{font-size:max(7px,.66cqw)}
+.bc{display:block;margin:auto .9cqw 0;height:.9cqw;background:repeating-linear-gradient(90deg,#2a2622 0 .08cqw,transparent .08cqw .2cqw,#2a2622 .2cqw .35cqw,transparent .35cqw .45cqw)}
+
+/* ---------- interior ---------- */
+.sun{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(100deg,rgba(255,236,190,.38) 0,rgba(255,236,190,0) 42%);animation:br 10s ease-in-out infinite alternate}
+.hs{position:absolute;border:0;padding:0;border-radius:6px;background:transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,240,200,.28);transition:background .25s,box-shadow .25s}
+.hs:hover,.hs:focus-visible{background:rgba(255,228,160,.2);box-shadow:0 0 0 2px rgba(255,238,200,.85),0 0 26px rgba(255,214,130,.6);outline:none}
+.hs .tg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;background:rgba(24,18,12,.72);color:#fff6e0;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,244,214,.4);animation:pl 3s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 5px rgba(255,236,190,.16)}}
+.hs .tg.l{left:auto;right:30%;top:100%;transform:translateY(4px)}
+.hs .tg.r{left:30%;top:100%;transform:translateY(4px)}
+.hs.dis{cursor:not-allowed;box-shadow:none}
+.hs.dis .tg{opacity:.55;animation:none}
+.hs.dis .tg::after{content:' · Admin'}
+
+/* ---------- dock + toast ---------- */
+#bn{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:20;max-width:calc(100vw - 16px);background:rgba(24,18,12,.82);border:1px solid rgba(246,236,214,.3);border-radius:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;overflow-x:auto;padding:6px 8px;gap:4px;scrollbar-width:none}
+#bn::-webkit-scrollbar{display:none}
+#bn a{flex:0 0 auto;min-width:68px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:#f3e9d2;text-decoration:none;padding:4px 6px;border-radius:10px;text-align:center}
+#bn a:hover{background:rgba(255,255,255,.1)}
+#bn a.on{background:#B3261E}#bn a.dis{opacity:.35}
+#bn svg{width:22px;height:22px}
+#ts{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:60;background:#2e1f14;color:#f6ecd6;border:1px solid #8a7a5c;border-radius:8px;padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+#ts.on{opacity:1}
+
+@media(prefers-reduced-motion:reduce){.rays,.sun,.door,.hs .tg{animation:none}}
+</style>
 </head>
 <body>
-  <noscript>
-    <div class="alert alert--warn" style="margin:16px">
-      Aplikasi ini memerlukan JavaScript. Aktifkan JavaScript di peramban Anda.
-    </div>
-  </noscript>
 
-  <header class="topbar">
-    <div class="topbar__inner">
-      <a class="topbar__brand" href="/index.html" style="text-decoration:none">
-        <img src="/assets/logo-trivela.png" alt="TRIVELA" width="104" height="27">
-      </a>
-      <div class="topbar__spacer"></div>
-      <div class="topbar__user"><strong>Balai Desa</strong><span>Sumbersari</span></div>
-    </div>
-  </header>
+<section id="auth" class="pg sc" aria-label="Masuk atau daftar">
+<div id="world"></div><canvas id="wc"></canvas><div class="vig"></div>
+<div class="am"><form class="ac" id="af" novalidate>
+<h1>Balai Desa Sumbersari</h1><div class="sb2">Web Administrasi KKM</div>
+<div class="tabs" role="tablist"><button type="button" class="on" data-m="in" role="tab">Masuk</button><button type="button" data-m="up" role="tab">Daftar</button></div>
+<label for="fi"><span id="fil">Email kampus</span></label><input id="fi" autocomplete="username" inputmode="email" placeholder="240605110xxx@student.uin-malang.ac.id">
+<label for="fp">Kata sandi</label><input id="fp" type="password" autocomplete="current-password">
+<div data-f="up" hidden><label for="fp2">Ulangi kata sandi</label><input id="fp2" type="password" autocomplete="new-password"></div>
+<button class="go" id="fg" type="submit">Masuk ke desa</button>
+<div class="er" id="fe" role="alert"></div>
+<div class="nt2">Gunakan email NIM Anda. Akun baru menunggu persetujuan Sekretaris.</div>
+</form></div>
+<div id="scr" tabindex="0" hidden aria-label="Gulir untuk mengikuti daun"><div id="scs"></div></div>
+<p id="cap"></p><div id="sh"><i></i>Gulir untuk mengikuti daun</div><div id="prg"><i></i></div>
+<div id="jb" hidden><button class="hb" id="ap">Putar otomatis</button><button class="hb" id="skip">Lewati &rsaquo;</button></div>
+</section>
 
-  <main class="auth">
-    <h1 class="auth__title" style="margin-top:14px">Web Administrasi KKM</h1>
-    <p class="auth__sub">Balai Desa Sumbersari · Kec. Udanawu · Kab. Blitar</p>
+<section id="depan" class="pg sc" hidden aria-label="Depan rumah">
+<div class="pano"><div class="pw" id="pw1">
+<img class="ph" id="im-f" alt="Rumah kayu di Desa Sumbersari dengan teras dan taman" draggable="false"><div class="rays"></div>
+<button class="door" id="door" aria-label="Buka pintu rumah dan masuk"><span class="dl">Ketuk pintu</span></button>
+<div class="sign">
+<i class="gshadow"></i><i class="post p1"></i><i class="post p2"></i>
+<div class="board"><div class="bh">PAPAN PENGUMUMAN</div><div class="cork">
+<div class="pa r1"><b>Presensi hari ini</b><span id="pa-presensi">-</span><br><span id="pa-hitung">H0 · I0 · S0 · A0</span></div>
+<div class="pa r2"><b id="pa-hari">Hari ke-0 dari 41</b><span class="bar"><i id="pa-bar" style="width:0%"></i></span><span id="pa-status">KKM belum dimulai</span></div>
+<div class="pa r3"><b>Logbook terakhir</b><span id="pa-logbook">Belum ada</span></div>
+<div class="pa r4 adm" hidden><b>Khusus Admin</b><span id="pa-admin">-</span></div>
+</div></div>
+<i class="gpost"></i><i class="arm"></i><i class="brace"></i>
+<div class="idc" id="idc" role="button" tabindex="0" aria-label="ID card. Ketuk untuk mengayunkan.">
+<i class="hook"></i><i class="lan"></i>
+<div class="card" id="idcard"><i class="clip"></i><div class="cp"><div class="ch"><b>ID CARD</b><small>KKM MANDIRI · DESA SUMBERSARI</small></div><div class="cm"><div class="pt" id="cpt">AK</div><div class="cx"><span class="cr" id="cr">ANGGOTA</span><dl><dt>NIM</dt><dd id="cid">-</dd></dl></div></div><div class="cn" id="cn" data-l="0">Anggota KKM</div><dl class="pd"><dt>Periode KKM</dt><dd>27 Des 2026 - 5 Feb 2027</dd></dl><i class="bc"></i></div></div>
+</div></div>
+</div></div>
+<div class="hud"><span class="t">Balai Desa Sumbersari</span><span class="r"><button class="hb lo">Keluar akun</button></span></div>
+<p class="hint">Ketuk pintu untuk masuk · ketuk ID card untuk mengayunnya</p>
+</section>
 
-    <section class="board">
-      <div class="board__sheet">
-        <span class="board__stamp">Papan Masuk</span>
+<section id="home" class="pg sc" hidden aria-label="Dalam rumah">
+<div class="pano"><div class="pw" id="pw2"><img class="ph" id="im-i" alt="Ruang tamu rumah KKM dengan rak buku, kalender, dan papan gabus" draggable="false"><div class="sun"></div><div id="hsl"></div></div></div>
+<div class="hud"><button class="hb" id="out">&larr; Keluar rumah</button><span class="r"><button class="hb lo">Keluar akun</button></span></div>
+<p class="hint">Ketuk benda di ruangan, atau pakai menu di bawah</p>
+</section>
 
-        <form id="form-masuk" novalidate>
-          <div id="alert" class="alert alert--error" role="alert" aria-live="polite" hidden></div>
+<nav id="bn" hidden aria-label="Menu"></nav>
+<div id="flash"></div><div id="ts" role="status"></div>
 
-          <div class="field">
-            <label for="email">Email kampus</label>
-            <input id="email" name="email" type="email" inputmode="email"
-                   autocomplete="username" autocapitalize="off" spellcheck="false"
-                   placeholder="240605110xxx@student.uin-malang.ac.id" required>
-            <p class="hint">Gunakan email NIM Anda, bukan email pribadi.</p>
-          </div>
+<script type="module">
+import { supabase, isConfigured, PESAN_CONFIG } from '/js/supabase.js';
+import { signIn, signUp, signOut, getSession, getProfile, pesanAuth } from '/js/auth.js';
+import { APP } from '/js/config.js';
 
-          <div class="field">
-            <label for="password">Kata sandi</label>
-            <div class="input-group">
-              <input id="password" name="password" type="password"
-                     autocomplete="current-password" required minlength="8">
-              <button type="button" class="input-group__btn"
-                      data-toggle="password" data-target="password"
-                      aria-label="Tampilkan kata sandi">Lihat</button>
-            </div>
-          </div>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const AR = 2576 / 1438;
+const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-          <button class="btn btn--primary" type="submit" id="btn-masuk">Buka Pintu</button>
+const FOTO = {
+  a: '/assets/foto/desa-udara.webp',
+  f: '/assets/foto/rumah-depan.webp',
+  i: '/assets/foto/ruang-tamu.webp',
+};
+document.documentElement.style.setProperty('--a', `url(${FOTO.a})`);
+$('#im-f').src = FOTO.f;
+$('#im-i').src = FOTO.i;
 
-          <p class="card__foot"><a href="#" id="lupa">Lupa kata sandi?</a></p>
-        </form>
-      </div>
+let user = null;
+let admin = false;
+let busy = false;
+let cur = (location.hash || '').slice(1);
 
-      <p class="board__foot">KKM Mandiri Integrasi · 27 Des 2026 – 5 Feb 2027</p>
-    </section>
+/* ---- menu ---- */
+const SV = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I = [
+  ['presensi', 'Presensi', 0, SV('<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>'), '/presensi.html'],
+  ['logbook', 'Logbook', 0, SV('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>'), '/logbook.html'],
+  ['catatan', 'Catatan Policy Brief', 0, SV('<path d="M5 4h14v12l-5 5H5zM14 21v-5h5M8 9h8M8 13h5"/>'), '/policy-brief.html'],
+  ['anggota', 'Anggota', 1, SV('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M18 14c2 .5 3.5 2.5 3.5 5"/>'), '/admin/anggota.html'],
+  ['rekap', 'Rekap Presensi', 1, SV('<path d="M3 5h18v11H3zM8 20h8M12 16v4M7 12l3-3 3 2 4-4"/>'), '/admin/presensi.html'],
+  ['lbanggota', 'Logbook Anggota', 1, SV('<path d="M4 4h16v16H4zM4 12h16M8 4v8M12 4v8M8 12v8M15 12v8"/>'), '/admin/logbook.html'],
+  ['brief', 'Kaset Policy Brief', 1, SV('<path d="M3 6h18v12H3zM7 15h10"/><circle cx="8.5" cy="10.5" r="1.5"/><circle cx="15.5" cy="10.5" r="1.5"/>'), '/admin/policy-brief.html'],
+  ['tagihan', 'Checklist Tagihan', 1, SV('<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>'), '/admin/checklist.html'],
+  ['ekspor', 'Ekspor dan Cadangan', 1, SV('<path d="M6 9V3h12v6M6 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-2M7 14h10v7H7z"/>'), '/admin/ekspor.html'],
+];
+const mk = (c) => I.map((a, i) => `<a class="${c}" href="${a[4]}" data-id="${a[0]}" data-a="${a[2]}">${a[3]}${a[1]}</a>`).join('');
+$('#bn').innerHTML = `<a href="#home" data-id="home">${SV('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>')}Rumah</a>` + mk('');
 
-    <p class="auth__alt">Belum punya akun? <a href="/daftar.html">Daftar di sini</a></p>
+/* titik ketuk di interior */
+const HS = [
+  ['logbook', 28.1, 20, 16, 47, ''],
+  ['presensi', 48.5, 23.5, 6, 16.5, ''],
+  ['catatan', 56.5, 23.5, 14, 16.5, ''],
+  ['anggota', 24, 53.5, 10.5, 12, ''],
+  ['anggota', 19, 65.5, 11, 7, '-'],
+  ['lbanggota', 43.2, 68.5, 6.3, 6.8, 'l'],
+  ['tagihan', 50.2, 70.8, 6.6, 4.6, 'r'],
+  ['rekap', 79.3, 36.7, 7.8, 30, ''],
+  ['ekspor', 73.5, 54.8, 6.1, 7.9, ''],
+  ['brief', 84.6, 76, 7.4, 22, ''],
+  ['brief', 86.6, 62.7, 5, 9.3, '-'],
+];
+$('#hsl').innerHTML = HS.map((h) => {
+  const a = I.find((x) => x[0] === h[0]);
+  return `<button class="hs" data-id="${a[0]}" data-a="${a[2]}" aria-label="${a[1]}" style="left:${h[1]}%;top:${h[2]}%;width:${h[3]}%;height:${h[4]}%">${h[5] === '-' ? '' : `<span class="tg ${h[5]}">${a[1]}</span>`}</button>`;
+}).join('');
 
-    <p class="auth__meta">
-      UIN Maulana Malik Ibrahim Malang<br>
-      DPL: Shoffin Nahwa Utama, S.Kom., M.T.
-    </p>
-  </main>
+$$('.hs').forEach((h) => {
+  h.onclick = () => {
+    if (h.classList.contains('dis')) { lockedMsg(); return; }
+    location.href = I.find((x) => x[0] === h.dataset.id)[4];
+  };
+});
 
-  <canvas id="debu" aria-hidden="true"></canvas>
+let tt0 = 0;
+function toast(m) {
+  const t = $('#ts');
+  t.style.pointerEvents = '';
+  t.textContent = m;
+  t.classList.add('on');
+  clearTimeout(tt0);
+  tt0 = setTimeout(() => t.classList.remove('on'), 2400);
+}
+function lockedMsg() {
+  const t = $('#ts');
+  t.textContent = 'Menu ini khusus Admin (Sekretaris).';
+  t.classList.add('on');
+  clearTimeout(tt0);
+  tt0 = setTimeout(() => t.classList.remove('on'), 2600);
+}
 
-  <dialog id="dlg-lupa">
-    <h2>Lupa kata sandi</h2>
-    <p>Reset kata sandi dilakukan manual oleh Admin (Sekretaris KKM). Hubungi:</p>
-    <span class="sheet__code" id="kontak-admin"></span>
-    <p class="hint">Sertakan nama dan NIM Anda saat menghubungi. Demi keamanan,
-      kata sandi tidak dapat direset lewat halaman ini.</p>
-    <p>
-      <a class="btn btn--secondary btn--small" id="salin-kontak" href="#">Salin email</a>
-    </p>
-    <form method="dialog">
-      <button class="btn btn--primary">Mengerti</button>
-    </form>
-  </dialog>
+/* ---- peran ---- */
+function role() {
+  admin = user && user.role === 'admin';
+  $$('[data-a]').forEach((e) => {
+    const d = e.dataset.a === '1' && !admin;
+    e.classList.toggle('dis', d);
+    e.title = d ? 'Hanya Admin' : '';
+    if (e.tagName === 'A') {
+      if (d) e.removeAttribute('href');
+      else e.setAttribute('href', e.dataset.id === 'home' ? '#home' : I.find((x) => x[0] === e.dataset.id)[4]);
+    }
+  });
+  $$('.adm').forEach((e) => { e.hidden = !admin; });
+  const nm = (user && user.full_name) || 'Anggota KKM';
+  const cn = $('#cn');
+  cn.textContent = nm;
+  cn.dataset.l = nm.length > 30 ? 3 : nm.length > 20 ? 2 : nm.length > 13 ? 1 : 0;
+  $('#cr').textContent = admin ? 'ADMIN' : 'ANGGOTA';
+  $('#cid').textContent = (user && user.nim) || '-';
+  $('#cpt').textContent = nm.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'AK';
+}
 
-  <script type="module" src="/js/pages/login.js"></script>
+$$('.lo').forEach((b) => {
+  b.onclick = async () => {
+    await signOut();
+    user = null;
+    admin = false;
+    location.replace('/index.html');
+  };
+});
+$('#out').onclick = () => nav('depan');
+
+function show(...ids) { $$('.pg').forEach((s) => { s.hidden = !ids.includes(s.id); }); }
+function centerPano(id, fx, fy) {
+  const p = $('#' + id + ' .pano');
+  if (!p) return;
+  const w = p.firstElementChild;
+  p.scrollLeft = w.offsetWidth * fx - p.clientWidth / 2;
+  p.scrollTop = w.offsetHeight * fy - p.clientHeight / 2;
+}
+function route() {
+  if (busy) return;
+  let h = cur;
+  if (!user) h = 'auth';
+  else if (!h || h === 'auth') h = 'depan';
+  show(h);
+  const inside = h === 'home';
+  $('#bn').hidden = !inside;
+  if (h === 'auth') Stage.enter(); else Stage.halt();
+  if (h === 'depan') centerPano('depan', 0.42, 0.62);
+  if (h === 'home') centerPano('home', 0.45, 0.55);
+  window.scrollTo(0, 0);
+}
+function setHash(h) { try { history.replaceState(null, '', '#' + h); } catch { /* abaikan */ } }
+function nav(h) { cur = h; setHash(h); route(); }
+addEventListener('hashchange', () => { cur = location.hash.slice(1); route(); });
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a) { e.preventDefault(); nav(a.getAttribute('href').slice(1)); return; }
+  const d = e.target.closest('#bn a.dis');
+  if (d) { e.preventDefault(); lockedMsg(); }
+});
+
+/* geser foto dengan mouse */
+$$('.pano').forEach((p) => {
+  let d = 0, sx = 0, sy = 0, sl = 0, st = 0, mv = 0;
+  p.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button) return;
+    d = 1; mv = 0; sx = e.clientX; sy = e.clientY; sl = p.scrollLeft; st = p.scrollTop;
+  });
+  addEventListener('pointermove', (e) => {
+    if (!d) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) + Math.abs(dy) > 6) mv = 1;
+    p.scrollLeft = sl - dx; p.scrollTop = st - dy;
+  });
+  addEventListener('pointerup', () => { d = 0; });
+  p.addEventListener('click', (e) => { if (mv) { e.stopPropagation(); e.preventDefault(); mv = 0; } }, true);
+});
+
+/* ---- login ---- */
+let mode = 'in';
+function setMode(m) {
+  mode = m;
+  $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  $$('[data-f="up"]').forEach((e) => { e.hidden = m !== 'up'; });
+  $('#fg').textContent = m === 'in' ? 'Masuk ke desa' : 'Daftar dan masuk';
+  $('#fil').textContent = m === 'in' ? 'Email kampus' : 'Email kampus (NIM)';
+  $('#fp').autocomplete = m === 'in' ? 'current-password' : 'new-password';
+  $('#fe').textContent = '';
+}
+$$('.tabs button').forEach((b) => { b.onclick = () => setMode(b.dataset.m); });
+
+$('#af').onsubmit = async (e) => {
+  e.preventDefault();
+  const E = (m) => { $('#fe').textContent = m; };
+  const email = $('#fi').value.trim().toLowerCase();
+  const pw = $('#fp').value;
+  if (!isConfigured) return E(PESAN_CONFIG);
+  if (!email) return E('Isi email kampus dulu.');
+  if (pw.length < 8) return E('Kata sandi minimal 8 karakter.');
+  if (mode === 'up' && pw !== $('#fp2').value) return E('Kata sandi belum sama.');
+
+  const tombol = $('#fg');
+  tombol.disabled = true;
+  tombol.textContent = mode === 'in' ? 'Membuka desa...' : 'Mendaftarkan...';
+  try {
+    if (mode === 'in') {
+      await signIn(email, pw);
+      const s = await getSession();
+      const p = s ? await getProfile(s.user.id) : null;
+      if (!p) throw new Error('profil-tidak-ada');
+      if (p.status !== 'aktif') { location.replace('/menunggu.html'); return; }
+      user = p;
+      role();
+      await isiPapan();
+      if (reduced) nav('depan'); else startJourney();
+    } else {
+      const hasil = await signUp(email, pw);
+      if (!hasil.session) {
+        E('Pendaftaran tercatat. Akun menunggu persetujuan Sekretaris.');
+        return;
+      }
+      location.replace('/menunggu.html');
+    }
+  } catch (err) {
+    const pesan = String(err && err.message);
+    E(pesan === 'profil-tidak-ada'
+      ? 'Akun belum memiliki data peserta. Hubungi Sekretaris.'
+      : pesanAuth(err));
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = mode === 'in' ? 'Masuk ke desa' : 'Daftar dan masuk';
+  }
+};
+
+/* ---- panggung ---- */
+const cover = (w, h) => { const c = Math.max(w, h * AR); return [c, c / AR]; };
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const WP = [[.5,.5,1.08,0],[.4,.36,1.5,-2],[.56,.3,1.7,1.5],[.76,.4,2,3],[.76,.62,2.1,-1],[.56,.74,1.9,2],[.4,.76,2,-2],[.2537,.63,3.2672,0]];
+const cr = (a, b, c, d, u) => .5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u);
+function cam(t) {
+  const n = WP.length - 1, f = clamp(t, 0, 1) * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
+  const p0 = WP[Math.max(0, i - 1)], p1 = WP[i], p2 = WP[i + 1], p3 = WP[Math.min(n, i + 2)];
+  return p1.map((_, k) => cr(p0[k], p1[k], p2[k], p3[k], u));
+}
+
+const Stage = (() => {
+  const A = $('#auth'), world = $('#world'), cv = $('#wc'), g = cv.getContext('2d');
+  const scr = $('#scr'), panel = $('.ac'), cap = $('#cap'), sh = $('#sh'), prg = $('#prg'), jb = $('#jb');
+  const O = {};
+  const hf = document.createElement('img');
+  hf.id = 'hf'; hf.src = FOTO.f; hf.alt = ''; hf.draggable = false;
+  world.append(hf);
+
+  let mode = 'login', vw = 0, vh = 0, cw = 0, ch = 0, T = 0, tb = 0, P = 0, last = 0, raf = 0, run = 0, auto = 0, ci = -1;
+  let ps = [], Hc = [0, 0], R0 = 200;
+  let CAM = { fx: .5, fy: .5, z: 1.08, r: 0 };
+  const SW = 1.9, RAD = Math.PI / 180;
+  const DUST = ['#25351d', '#2f4426', '#1a2614', '#25351d', '#fff6e0', '#f3e9d2', '#e9b949', '#c9b78f'];
+  const LEAF = [[77,122,42],[106,154,50],[139,178,58],[185,194,74],[217,165,58],[201,119,46],[160,78,36],[62,107,44]];
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+  const rgb = (c, k = 1) => `rgb(${c[0] * k | 0},${c[1] * k | 0},${c[2] * k | 0})`;
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+  function size() {
+    const od = cw;
+    vw = innerWidth; vh = innerHeight;
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    cv.width = vw * d; cv.height = vh * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+    [cw, ch] = cover(vw, vh);
+    world.style.width = cw + 'px';
+    world.style.height = ch + 'px';
+    {
+      const fw = cw * .247 / .807, fh = fw / AR;
+      hf.style.cssText += `width:${fw}px;height:${fh}px;left:${.261 * cw - .524 * fw}px;top:${.633 * ch - .51 * fh}px`;
+    }
+    if (od && od != cw) { const r = cw / od; ps.forEach((p) => { p.x *= r; p.y *= r; }); }
+  }
+  function setCam(c) {
+    let [fx, fy, z, r] = c;
+    const mx = Math.min(.5, vw / 2 / (z * cw) * 1.1), my = Math.min(.5, vh / 2 / (z * ch) * 1.1);
+    fx = clamp(fx, mx, 1 - mx); fy = clamp(fy, my, 1 - my);
+    CAM = { fx, fy, z, r };
+    world.style.transform = `translate(${vw / 2}px,${vh / 2}px) rotate(${r}deg) scale(${z}) translate(${-fx * cw}px,${-fy * ch}px)`;
+  }
+  const w2s = (x, y) => {
+    const dx = x - CAM.fx * cw, dy = y - CAM.fy * ch, a = CAM.r * RAD, c = Math.cos(a), s = Math.sin(a);
+    return [vw / 2 + CAM.z * (c * dx - s * dy), vh / 2 + CAM.z * (s * dx + c * dy)];
+  };
+  const s2w = (x, y) => {
+    const dx = (x - vw / 2) / CAM.z, dy = (y - vh / 2) / CAM.z, a = -CAM.r * RAD, c = Math.cos(a), s = Math.sin(a);
+    return [CAM.fx * cw + c * dx - s * dy, CAM.fy * ch + s * dx + c * dy];
+  };
+
+  function burst() {
+    const r = panel.getBoundingClientRect();
+    const N = Math.min(2600, r.width * r.height / 70 | 0);
+    const NL = vw < 700 ? 150 : 260;
+    const sl = .985, sn = .174;
+    const L = r.width * sl + r.height * sn;
+    ps = [];
+    for (let i = 0; i < N; i++) {
+      const sx = r.left + Math.random() * r.width, sy = r.top + Math.random() * r.height;
+      const t = ((sx - r.left - r.width / 2) * sl + (sy - r.top - r.height / 2) * sn) / L + .5;
+      const [x, y] = s2w(sx, sy);
+      const leaf = i < NL;
+      const p = {
+        x, y, vx: 0, vy: 0,
+        ts: Math.max(0, SW * (100 * t + 25) / 130 - .1 + Math.random() * .25),
+        dd: .6 + Math.random() * .9, k: .6 + Math.random() * .8,
+        sz: 2 + Math.random() * 3.2, dc: hex(DUST[Math.random() * DUST.length | 0]), leaf,
+      };
+      if (leaf) {
+        const c = LEAF[Math.random() * LEAF.length | 0];
+        Object.assign(p, {
+          c1: c, L: 14 + Math.random() * 20, rot: Math.random() * 6.3, vr: (Math.random() - .5) * 3,
+          ph: Math.random() * 6.3, fs: 2 + Math.random() * 3,
+          lead: Math.random() < .15 ? -.015 * Math.random() : .012 + Math.random() * .075,
+          th: Math.random() * 6.3, om: (Math.random() < .5 ? -1 : 1) * (.5 + Math.random()),
+          R: 30 + Math.pow(Math.random(), 1.6) * 360, sp: .3 + Math.random() * .6,
+          f1: 1.5 + Math.random() * 2, f2: 1 + Math.random() * 2, bd: -.9 + Math.random() * 1.2,
+        });
+      }
+      ps.push(p);
+    }
+    Hc = s2w(vw * .5, vh * .46);
+    R0 = vw * .22 / CAM.z;
+  }
+
+  function sim(dt) {
+    for (const p of ps) {
+      const a = tb - p.ts;
+      if (a < 0 || p.dead) continue;
+      if (!p.leaf && smooth(0, .6, a - p.dd) >= 1) { p.dead = 1; continue; }
+      const ws = p.leaf ? 1 - smooth(1.4, 3.4, a) : 1;
+      const tx = Math.sin(p.y * .012 + T * 1.7 + p.k * 5) * 110;
+      const ty = Math.cos(p.x * .01 + T * 1.3 + p.k * 3) * 80;
+      let wx = (110 + p.k * 70) * ws + tx, wy = -(35 + p.k * 35) * ws + ty;
+      if (p.leaf) {
+        const gg = smooth(1.6, 3.2, a), dx = p.x - Hc[0], dy = p.y - Hc[1];
+        const d = Math.hypot(dx, dy) + 1, sp = (90 + p.sp * 60) / CAM.z;
+        const pull = d > R0 ? -(d - R0) * .8 : 0;
+        const sx = -dy / d * sp + dx / d * pull + tx * .2;
+        const sy = dx / d * sp + dy / d * pull + ty * .2;
+        wx += (sx - wx) * gg; wy += (sy - wy) * gg;
+        p.rot += p.vr * dt; p.ph += p.fs * dt;
+      }
+      const k = 1 - Math.exp(-dt * (1.6 + p.k));
+      p.vx += (wx - p.vx) * k; p.vy += (wy - p.vy) * k;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+  }
+
+  function draw() {
+    g.clearRect(0, 0, vw, vh);
+    const s = smooth(0, .12, P), u = clamp(P / .84, 0, 1), bl = smooth(.84, 1, P), al = 1 - smooth(.87, .985, P);
+    const zk = .75 + .25 * CAM.z, sc = Math.min(vw, vh) / 800;
+    for (const p of ps) {
+      const a = tb - p.ts;
+      if (a < 0 || p.dead) continue;
+      let x = p.x, y = p.y;
+      if (p.leaf && s > 0) {
+        const c = cam(clamp(u + p.lead, 0, 1));
+        const an = p.th + p.om * u * 10 + T * .4 * p.sp;
+        const r = p.R * (.75 + .25 * Math.sin(u * 6 + p.th)) * sc / CAM.z;
+        const fx = c[0] * cw + r * Math.cos(an) + Math.cos(T * p.f2) * 8 / CAM.z;
+        const fy = c[1] * ch + r * .6 * Math.sin(an) + Math.sin(T * p.f1 + p.th) * 10 / CAM.z;
+        x += (fx - x) * s; y += (fy - y) * s;
+        x += bl * bl * Math.cos(p.bd) * 1100 / CAM.z;
+        y += bl * bl * Math.sin(p.bd) * 1100 / CAM.z;
+      }
+      const [X, Y] = w2s(x, y);
+      if (X < -60 || X > vw + 60 || Y < -60 || Y > vh + 60) continue;
+      const m = smooth(0, .6, a - p.dd);
+      if (!p.leaf || m <= 0) {
+        g.globalAlpha = p.leaf ? 1 : 1 - m;
+        g.fillStyle = rgb(p.dc);
+        g.fillRect(X, Y, p.sz, p.sz);
+        continue;
+      }
+      if (al <= 0) continue;
+      const L = p.sz * 1.2 + (p.L * zk - p.sz * 1.2) * m;
+      const f = Math.cos(p.ph);
+      const c1 = m < 1 ? mix(p.dc, p.c1, m) : p.c1;
+      g.globalAlpha = al;
+      g.save();
+      g.translate(X, Y);
+      g.rotate(p.rot + bl * bl * 6);
+      g.scale(Math.max(.18, Math.abs(f)), 1);
+      g.fillStyle = rgb(c1, f > 0 ? 1 : .72);
+      g.beginPath();
+      g.moveTo(-L / 2, 0);
+      g.bezierCurveTo(-L * .25, -L * .5, L * .25, -L * .5, L / 2, 0);
+      g.bezierCurveTo(L * .25, L * .5, -L * .25, L * .5, -L / 2, 0);
+      g.fill();
+      if (L > 8) {
+        g.strokeStyle = 'rgba(255,255,255,.28)';
+        g.lineWidth = .8;
+        g.beginPath(); g.moveTo(-L / 2, 0); g.lineTo(L / 2, 0); g.stroke();
+      }
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+
+  const CH = [[.02, .22, 'Angin mengangkat daun-daun dari gerbang desa...'], [.24, .5, 'Terbang melintasi atap-atap Sumbersari...'], [.52, .78, 'Menyusuri jalan setapak desa...'], [.8, .98, 'Sampai di depan rumah KKM']];
+  function ui() {
+    if (mode != 'scroll') return;
+    const k = CH.findIndex((x) => P >= x[0] && P <= x[1]);
+    if (k != ci) {
+      ci = k;
+      if (k >= 0) cap.textContent = CH[k][2];
+      cap.style.opacity = k >= 0 ? 1 : 0;
+    }
+    sh.classList.toggle('on', P < .03);
+    prg.classList.add('on');
+    prg.firstElementChild.style.transform = `scaleY(${P})`;
+  }
+
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now; T += dt;
+    if (mode != 'login') tb += dt;
+    if (mode == 'burst') {
+      panel.style.setProperty('--d', tb / SW * 130);
+      if (tb > SW + .3) panel.classList.add('gone');
+      if (tb > 3.8) { mode = 'scroll'; scr.hidden = false; jb.hidden = false; scr.scrollTop = 0; scr.focus({ preventScroll: true }); }
+    }
+    if (mode == 'scroll') {
+      const mx = Math.max(1, scr.scrollHeight - scr.clientHeight);
+      const t = scr.scrollTop / mx;
+      P += (t - P) * (1 - Math.exp(-dt * 5));
+      if (t > .995 && P > .99) land();
+    }
+    const br = 1 - smooth(0, .12, P);
+    const c = cam(clamp(P / .84, 0, 1));
+    c[2] *= 1 + .015 * Math.sin(T * .12) * br;
+    c[0] += .008 * Math.sin(T * .07) * br;
+    c[1] += .006 * Math.cos(T * .09) * br;
+    setCam(c);
+    xfade();
+    if (mode != 'login') sim(dt);
+    draw();
+    ui();
+    raf = requestAnimationFrame(frame);
+  }
+
+  function stopAuto() { cancelAnimationFrame(auto); auto = 0; $('#ap').textContent = 'Putar otomatis'; }
+  function play() {
+    if (auto) return stopAuto();
+    const mx = scr.scrollHeight - scr.clientHeight;
+    const f = scr.scrollTop, dur = Math.max(1500, (1 - f / mx) * 20000), t0 = performance.now();
+    $('#ap').textContent = 'Jeda';
+    (function st(n) {
+      const k = clamp((n - t0) / dur, 0, 1);
+      scr.scrollTop = f + (mx - f) * (1 - Math.cos(Math.PI * k)) / 2;
+      k < 1 ? auto = requestAnimationFrame(st) : stopAuto();
+    })(t0);
+  }
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => scr.addEventListener(e, stopAuto, { passive: true }));
+  $('#ap').onclick = play;
+  $('#skip').onclick = () => land(1);
+
+  function xfade() {
+    const o = mode == 'scroll' ? smooth(.78, .9, P) : 0;
+    hf.style.opacity = o;
+    hf.style.setProperty('--m', 25 + 90 * smooth(.84, .99, P));
+  }
+
+  function land(anim) {
+    if (mode == 'landed') return;
+    mode = 'landed';
+    stopAuto(); scr.hidden = true; jb.hidden = true;
+    sh.classList.remove('on'); prg.classList.remove('on'); cap.style.opacity = 0;
+    const dp = $('#depan');
+    show('auth', 'depan');
+    centerPano('depan', .5, .5);
+    dp.classList.add('tr');
+    anim ? A.classList.add('out') : A.style.opacity = 0;
+    idc.swing(anim ? 2.6 : .8);
+    setTimeout(() => {
+      show('depan');
+      A.classList.remove('out'); A.style.opacity = '';
+      O.halt(); busy = false; cur = 'depan'; setHash('depan');
+      $('#bn').hidden = true;
+      dp.classList.remove('tr');
+    }, anim ? 1300 : 60);
+  }
+
+  function reset() {
+    A.style.opacity = '';
+    $('#depan').classList.remove('tr');
+    mode = 'login'; tb = 0; P = 0; ci = -1; ps = [];
+    A.classList.remove('go', 'out');
+    panel.classList.remove('dis', 'gone');
+    panel.style.removeProperty('--d');
+    scr.hidden = true; jb.hidden = true;
+    cap.style.opacity = 0; sh.classList.remove('on'); prg.classList.remove('on');
+    g.clearRect(0, 0, vw, vh);
+  }
+
+  O.enter = () => { if (mode == 'landed') reset(); if (run) return; run = 1; size(); last = performance.now(); raf = requestAnimationFrame(frame); };
+  O.halt = () => { run = 0; cancelAnimationFrame(raf); };
+  O.resize = () => { if (run) size(); };
+  O.begin = () => { burst(); mode = 'burst'; tb = 0; A.classList.add('go'); panel.classList.add('dis'); panel.style.setProperty('--d', 0); };
+  return O;
+})();
+
+async function startJourney() {
+  if (busy) return;
+  busy = true;
+  if (reduced) { busy = false; nav('depan'); return; }
+  if (document.activeElement) document.activeElement.blur();
+  Stage.begin();
+}
+
+/* ---- masuk rumah ---- */
+$('#door').onclick = async () => {
+  if (busy) return;
+  busy = true;
+  const pw = $('#pw1'), pn = $('#depan .pano');
+  pn.style.overflow = 'hidden';
+  pw.style.transformOrigin = '38.2% 61.5%';
+  if (reduced) { $('#flash').classList.add('on'); await sleep(650); }
+  else { pw.classList.add('dive'); await sleep(1250); $('#flash').classList.add('on'); await sleep(650); }
+  show('home');
+  centerPano('home', .45, .55);
+  const iw = $('#pw2');
+  iw.classList.remove('walk'); void iw.offsetWidth;
+  if (!reduced) { iw.classList.add('walk'); iw.onanimationend = () => iw.classList.remove('walk'); }
+  $('#bn').hidden = false;
+  pw.classList.remove('dive'); pw.style.transformOrigin = ''; pn.style.overflow = '';
+  $('#flash').classList.remove('on');
+  cur = 'home'; setHash('home'); busy = false;
+};
+
+/* ---- ID card bandul ---- */
+const idc = (() => {
+  const el = $('#idc'), cd = $('#idcard');
+  let th = 0, w = 0, n = 0, lc = 0, t = 0, last = performance.now();
+  const o = {};
+  o.swing = (v) => { w += v; };
+  el.addEventListener('click', (e) => {
+    const now = performance.now();
+    n = now - lc < 900 ? n + 1 : 1;
+    lc = now;
+    const r = cd.getBoundingClientRect();
+    const side = e.clientX < r.left + r.width / 2 ? -1 : 1;
+    w += side * Math.min(1.6 + n * .55, 6.5);
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); el.click(); }
+  });
+  function tick(now) {
+    const dt = Math.min(.033, (now - last) / 1000);
+    last = now;
+    if (!$('#depan').hidden) {
+      t += dt;
+      const g = 9.8 / 1.25, wind = .35 * Math.sin(t * .8) + .2 * Math.sin(t * 1.9);
+      w += (-g * Math.sin(th) - .55 * w + wind) * dt;
+      th += w * dt;
+      if (Math.abs(th) > 1.3) { th = Math.sign(th) * 1.3; w *= -.35; }
+      el.style.transform = `rotate(${th * 57.3}deg)`;
+      cd.style.transform = `rotateY(${clamp(w * 9, -50, 50)}deg) rotate(${-w * 2.2}deg)`;
+      cd.style.setProperty('--sh', th * 60);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  return o;
+})();
+
+addEventListener('resize', () => Stage.resize());
+
+/* ---- data papan pengumuman ---- */
+function tanggalPendek(iso) {
+  if (!iso) return '-';
+  const [y, m, d] = iso.split('-').map(Number);
+  const b = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  return `${d} ${b[m - 1]} ${y}`;
+}
+function hariIniWIB() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: APP.zonaWaktu, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function selisih(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+
+async function isiPapan() {
+  if (!user) return;
+  const hariIni = hariIniWIB();
+  const mulai = APP.periodeMulai;
+  const selesai = APP.periodeSelesai;
+  const dalam = hariIni >= mulai && hariIni <= selesai;
+
+  if (dalam) {
+    const ke = selisih(mulai, hariIni) + 1;
+    $('#pa-hari').textContent = `Hari ke-${ke} dari 41`;
+    $('#pa-bar').style.width = `${Math.round(ke / 41 * 100)}%`;
+    $('#pa-status').textContent = 'KKM berjalan';
+  } else {
+    $('#pa-hari').textContent = 'KKM belum dimulai';
+    $('#pa-bar').style.width = '0%';
+    $('#pa-status').textContent = `Mulai ${tanggalPendek(mulai)}`;
+  }
+
+  try {
+    const { data } = await supabase.from('attendance').select('status,catatan').eq('user_id', user.id).eq('tanggal', hariIni).maybeSingle();
+    const b = Array.isArray(data) ? data[0] : data;
+    if (!dalam) $('#pa-presensi').textContent = 'Di luar periode';
+    else if (b) $('#pa-presensi').textContent = { H: 'Hadir', I: 'Izin', S: 'Sakit', A: 'Alpa' }[b.status] || b.status;
+    else $('#pa-presensi').textContent = 'Belum diisi';
+  } catch { $('#pa-presensi').textContent = 'Gagal dimuat'; }
+
+  try {
+    const { data } = await supabase.from('logbook').select('tanggal,kegiatan').eq('user_id', user.id).order('tanggal', { ascending: false }).limit(1).maybeSingle();
+    const b = Array.isArray(data) ? data[0] : data;
+    $('#pa-logbook').textContent = b ? tanggalPendek(b.tanggal) : 'Belum ada';
+  } catch { /* abaikan */ }
+
+  if (admin) {
+    try {
+      const awalMinggu = new Date(mulai + 'T00:00:00Z');
+      const idx = Math.max(0, Math.floor(selisih(mulai, hariIni) / 7));
+      awalMinggu.setUTCDate(awalMinggu.getUTCDate() + idx * 7);
+      const akhirMinggu = new Date(awalMinggu); akhirMinggu.setUTCDate(akhirMinggu.getUTCDate() + 6);
+      const iso = (d) => d.toISOString().slice(0, 10);
+      const [anggota, presensi, logbook] = await Promise.all([
+        supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'aktif'),
+        supabase.from('attendance').select('user_id', { count: 'exact', head: true }).eq('tanggal', hariIni),
+        supabase.from('logbook').select('id', { count: 'exact', head: true }).gte('tanggal', iso(awalMinggu)).lte('tanggal', iso(akhirMinggu)),
+      ]);
+      const belum = Math.max(0, (anggota.count ?? 0) - (presensi.count ?? 0));
+      $('#pa-admin').innerHTML = `${belum} belum presensi<br>${logbook.count ?? 0} entri logbook minggu ini`;
+    } catch { /* abaikan */ }
+  }
+}
+
+/* ---- mulai ---- */
+(async () => {
+  if (!isConfigured) {
+    $('#fe').textContent = PESAN_CONFIG;
+    return;
+  }
+  try {
+    const s = await getSession();
+    if (s) {
+      const p = await getProfile(s.user.id);
+      if (p && p.status === 'aktif') {
+        user = p;
+        admin = p.role === 'admin';
+        role();
+        await isiPapan();
+        cur = location.hash === '#home' ? 'home' : 'depan';
+        route();
+        return;
+      }
+      if (p && p.status !== 'aktif') { location.replace('/menunggu.html'); return; }
+    }
+  } catch { /* lanjut ke halaman masuk */ }
+  cur = 'auth';
+  route();
+})();
+
+/* perbarui papan saat kembali ke halaman ini */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && user) isiPapan();
+});
+</script>
 </body>
 </html>

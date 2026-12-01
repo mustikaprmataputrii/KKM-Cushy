@@ -148,7 +148,7 @@ el.btnPdfAnggota.addEventListener('click', () => jalankan(el.btnPdfAnggota, 'Men
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  pasangShell({ profile: ctx.profile, aktif: 'Ekspor' });
+  pasangShell({ profile: ctx.profile, aktif: 'Ekspor', dalam: true });
 
   try {
     await muatSemua();

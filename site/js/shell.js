@@ -93,18 +93,18 @@ function pasangIdle() {
 }
 
 /* ------------------------------ shell ------------------------------ */
-export function pasangShell({ profile, aktif, launcher = null }) {
+export function pasangShell({ profile, aktif, launcher = null, dalam = false }) {
   const namaDepan = String(profile?.full_name || '').split(' ')[0] || 'Anggota';
   const isAdmin = profile?.role === 'admin';
   const kunciAktif = AKTIF[aktif] || null;
   const modePintu = Boolean(launcher);
 
   const topbar = document.getElementById('topbar');
-  if (topbar) {
+  if (topbar && !dalam) {
     topbar.className = 'topbar';
     topbar.innerHTML =
       '<div class="topbar__inner">' +
-      '<a class="topbar__brand" href="/beranda.html">' +
+      '<a class="topbar__brand" href="/index.html#home">' +
       '<img src="/assets/logo-trivela.png" alt="TRIVELA" width="104" height="27"></a>' +
       '<div class="topbar__spacer"></div>' +
       '<div class="topbar__user">' +
@@ -112,6 +112,15 @@ export function pasangShell({ profile, aktif, launcher = null }) {
       `<strong>${namaDepan}</strong>` +
       `<span class="topbar__peran">${isAdmin ? 'Admin' : 'Anggota'}</span>` +
       '</div></div>';
+  }
+  if (topbar && dalam) topbar.remove();
+
+  if (dalam && !document.querySelector('.bk')) {
+    const bk = document.createElement('a');
+    bk.className = 'bk';
+    bk.href = '/index.html#home';
+    bk.innerHTML = '&larr; Rumah';
+    document.body.appendChild(bk);
   }
 
   /* papan menu */
@@ -175,26 +184,21 @@ export function pasangShell({ profile, aktif, launcher = null }) {
     deret.appendChild(a);
   });
 
-  /* menu bawah hanya di halaman selain beranda */
+  /* menu bawah: dock gaya template */
   const tabbar = document.getElementById('tabbar');
+  const dock = document.getElementById('bn');
   let tombolPintu = null;
 
-  if (tabbar && !modePintu) {
-    tabbar.className = 'tabbar';
-    tabbar.hidden = false;
-    tabbar.setAttribute('aria-label', 'Navigasi utama');
-    const inner = document.createElement('div');
-    inner.className = 'tabbar__inner';
-
+  const isiDock = (wadah) => {
     const rumah = document.createElement('a');
-    rumah.href = '/beranda.html';
+    rumah.href = '/index.html#home';
     if (kunciAktif === 'rumah') rumah.setAttribute('aria-current', 'page');
-    rumah.innerHTML = `${svg48('rumah')}<span>Rumah</span>`;
-    inner.appendChild(rumah);
+    rumah.innerHTML = `${IKON24.rumah}<span>Rumah</span>`;
+    wadah.appendChild(rumah);
 
     MENU.forEach(([kunci, label, admin]) => {
       const a = document.createElement('a');
-      a.innerHTML = `${svg48(kunci)}<span>${labelPendek(label)}</span>`;
+      a.innerHTML = `${IKON24[kunci] || ''}<span>${labelPendek(label)}</span>`;
       if (admin && !isAdmin) {
         a.className = 'dis';
         a.href = '#';
@@ -204,8 +208,25 @@ export function pasangShell({ profile, aktif, launcher = null }) {
         a.href = RUTE[kunci];
         if (kunci === kunciAktif) a.setAttribute('aria-current', 'page');
       }
-      inner.appendChild(a);
+      wadah.appendChild(a);
     });
+  };
+
+  if (dock && dalam) {
+    dock.hidden = false;
+    dock.className = 'dock';
+    dock.setAttribute('aria-label', 'Menu');
+    isiDock(dock);
+    document.body.classList.add('has-dock');
+  }
+
+  if (tabbar && !modePintu && !dalam) {
+    tabbar.className = 'tabbar';
+    tabbar.hidden = false;
+    tabbar.setAttribute('aria-label', 'Navigasi utama');
+    const inner = document.createElement('div');
+    inner.className = 'tabbar__inner';
+    isiDock(inner);
 
     tombolPintu = document.createElement('button');
     tombolPintu.type = 'button';

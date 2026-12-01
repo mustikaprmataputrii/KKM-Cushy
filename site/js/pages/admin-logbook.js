@@ -263,7 +263,7 @@ el.fHari.addEventListener('change', () => {
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  pasangShell({ profile: ctx.profile, aktif: 'Logbook Admin' });
+  pasangShell({ profile: ctx.profile, aktif: 'Logbook Admin', dalam: true });
   state.hariIni = tanggalSekarang();
 
   try {

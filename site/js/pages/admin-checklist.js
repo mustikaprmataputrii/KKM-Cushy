@@ -314,7 +314,7 @@ el.tabs.addEventListener('click', (e) => {
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  pasangShell({ profile: ctx.profile, aktif: 'Checklist' });
+  pasangShell({ profile: ctx.profile, aktif: 'Checklist', dalam: true });
 
   try {
     await muat();

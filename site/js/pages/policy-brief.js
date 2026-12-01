@@ -304,7 +304,7 @@ el.btnUnduh.addEventListener('click', async () => {
 (async () => {
   const ctx = await requireAktif();
   if (!ctx) return;
-  pasangShell({ profile: ctx.profile, aktif: 'Catatan' });
+  pasangShell({ profile: ctx.profile, aktif: 'Catatan', dalam: true });
 
   state.profil = ctx.profile;
 

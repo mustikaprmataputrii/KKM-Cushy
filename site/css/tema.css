@@ -404,3 +404,34 @@ body.has-tabbar { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
 .box { float: right; background: #c9a56a; color: #3b2a1d; padding: 10px 14px; transform: rotate(3deg); margin: 0 0 8px 12px; border: 2px dashed #6b4a1e; }
 .tema-ekspor .card { background: #1e2833; border-color: #3b4a5c; color: #e7eef4; }
 .tema-ekspor .card__title { color: #c9d3dc; border-bottom-color: #3b4a5c; }
+
+
+/* ============ halaman dalam gaya template ============ */
+.bk{
+  position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9;
+  background:#2e1f14;color:#f3e9d2;border:1px solid #8a7a5c;
+  padding:10px 14px;text-decoration:none;font-size:14px;min-height:44px;
+  display:inline-flex;align-items:center;border-radius:4px;
+}
+.bk:hover{background:#3b2a1d;color:#f3e9d2}
+body.has-dock{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.dock{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:max(12px,env(safe-area-inset-bottom));z-index:20;
+  max-width:calc(100vw - 16px);
+  background:rgba(24,18,12,.82);border:1px solid rgba(246,236,214,.3);
+  border-radius:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:flex;overflow-x:auto;padding:6px 8px;gap:4px;scrollbar-width:none;
+}
+.dock::-webkit-scrollbar{display:none}
+.dock a{
+  flex:0 0 auto;min-width:68px;min-height:52px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:10px;color:#f3e9d2;text-decoration:none;padding:4px 6px;border-radius:10px;text-align:center;
+}
+.dock a:hover{background:rgba(255,255,255,.1)}
+.dock a[aria-current="page"]{background:#B3261E}
+.dock a.dis{opacity:.35}
+.dock svg{width:22px;height:22px}
+.tema-presensi,.tema-logbook,.tema-catatan,.tema-anggota,.tema-rekap,
+.tema-lbanggota,.tema-brief,.tema-tagihan,.tema-ekspor{padding-top:74px}

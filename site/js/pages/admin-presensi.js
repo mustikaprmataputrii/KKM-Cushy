@@ -518,7 +518,7 @@ el.fMinggu.addEventListener('change', () => {
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  pasangShell({ profile: ctx.profile, aktif: 'Rekap Presensi' });
+  pasangShell({ profile: ctx.profile, aktif: 'Rekap Presensi', dalam: true });
 
   const hariIni = batasHariIni();
   state.tanggal = hariIni;

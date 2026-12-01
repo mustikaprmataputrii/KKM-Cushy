@@ -147,7 +147,7 @@ el.btnUnduh.addEventListener('click', async () => {
 (async () => {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  pasangShell({ profile: ctx.profile, aktif: 'Policy Brief Admin' });
+  pasangShell({ profile: ctx.profile, aktif: 'Policy Brief Admin', dalam: true });
 
   try {
     await muatProker();
