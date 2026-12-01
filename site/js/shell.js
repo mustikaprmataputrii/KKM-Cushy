@@ -104,11 +104,13 @@ export function pasangShell({ profile, aktif, launcher = null }) {
     topbar.className = 'topbar';
     topbar.innerHTML =
       '<div class="topbar__inner">' +
-      '<a class="topbar__brand" href="/beranda.html" style="text-decoration:none">' +
+      '<a class="topbar__brand" href="/beranda.html">' +
       '<img src="/assets/logo-trivela.png" alt="TRIVELA" width="104" height="27"></a>' +
       '<div class="topbar__spacer"></div>' +
       '<div class="topbar__user">' +
-      `<strong>${namaDepan}</strong><span>${isAdmin ? 'Admin' : 'Anggota'}</span>` +
+      '<span class="topbar__salam">Selamat datang,</span>' +
+      `<strong>${namaDepan}</strong>` +
+      `<span class="topbar__peran">${isAdmin ? 'Admin' : 'Anggota'}</span>` +
       '</div></div>';
   }
 
