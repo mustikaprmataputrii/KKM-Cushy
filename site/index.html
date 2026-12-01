@@ -78,6 +78,8 @@ button,input,textarea,select{font:inherit}
 #hf{position:absolute;pointer-events:none;opacity:0;--m:25;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 calc(var(--m)*1%),transparent calc(var(--m)*1% + 22%));mask-image:radial-gradient(ellipse at 50% 50%,#000 calc(var(--m)*1%),transparent calc(var(--m)*1% + 22%))}
 #depan .sign,#depan .door{transition:opacity .9s}
 #depan.tr .sign,#depan.tr .door,#depan.tr .hud,#depan.tr .hint{opacity:0}
+#auth{transition:opacity .45s ease}
+#auth.keluar{opacity:0}
 #jb{position:absolute;right:12px;bottom:12px;z-index:6;display:flex;gap:8px}
 
 /* ---------- panorama ---------- */
@@ -167,6 +169,32 @@ button,input,textarea,select{font:inherit}
 #ts.on{opacity:1}
 
 @media(prefers-reduced-motion:reduce){.rays,.sun,.door,.hs .tg{animation:none}}
+
+/* ---------- panel menu mengambang ---------- */
+#layar{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:14px;background:transparent}
+#layar[hidden]{display:none!important}
+.layar__panel{
+  position:relative;width:min(1040px,96vw);height:min(88dvh,860px);
+  background:rgba(20,15,10,.5);
+  border:1px solid rgba(255,244,214,.28);border-radius:16px;
+  box-shadow:0 30px 70px rgba(0,0,0,.55);
+  backdrop-filter:blur(10px) saturate(1.05);-webkit-backdrop-filter:blur(10px) saturate(1.05);
+  overflow:hidden;
+  animation:naik .28s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes naik{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.layar__tutup{
+  position:absolute;top:10px;right:10px;z-index:3;
+  width:38px;height:38px;border-radius:50%;
+  border:1px solid rgba(255,244,214,.35);background:rgba(24,18,12,.75);
+  color:#f6ecd6;font-size:20px;line-height:1;cursor:pointer;
+}
+.layar__tutup:hover{background:rgba(24,18,12,.95)}
+#layar-frame{width:100%;height:100%;border:0;background:transparent;display:block}
+body.siap .pg{visibility:visible}
+body.menu-buka #bn{opacity:0;pointer-events:none;transition:opacity .2s}
+body:not(.siap) .pg{visibility:hidden}
+
 </style>
 </head>
 <body>
@@ -217,6 +245,12 @@ button,input,textarea,select{font:inherit}
 </section>
 
 <nav id="bn" hidden aria-label="Menu"></nav>
+<div id="layar" hidden>
+  <div class="layar__panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <button class="layar__tutup" id="layar-tutup" type="button" aria-label="Tutup menu">&times;</button>
+    <iframe id="layar-frame" title="Menu KKM"></iframe>
+  </div>
+</div>
 <div id="flash"></div><div id="ts" role="status"></div>
 
 <script type="module">
@@ -283,7 +317,8 @@ $('#hsl').innerHTML = HS.map((h) => {
 $$('.hs').forEach((h) => {
   h.onclick = () => {
     if (h.classList.contains('dis')) { lockedMsg(); return; }
-    location.href = I.find((x) => x[0] === h.dataset.id)[4];
+    const item = I.find((x) => x[0] === h.dataset.id);
+    bukaMenu(item[4], item[1]);
   };
 });
 
@@ -302,6 +337,86 @@ function lockedMsg() {
   t.classList.add('on');
   clearTimeout(tt0);
   tt0 = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+
+/* ---- panel menu mengambang ---- */
+const layar = $('#layar');
+const frame = $('#layar-frame');
+let menuTerbuka = false;
+
+function bukaMenu(url, judul) {
+  if (!url) return;
+  frame.title = judul || 'Menu KKM';
+  frame.src = url + (url.includes('?') ? '&' : '?') + 'embed=1';
+  layar.hidden = false;
+  menuTerbuka = true;
+  document.body.classList.add('menu-buka');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('#layar-tutup').focus({ preventScroll: true }), 60);
+}
+
+function tutupMenu() {
+  if (!menuTerbuka) return;
+  menuTerbuka = false;
+  layar.hidden = true;
+  frame.src = 'about:blank';
+  document.body.classList.remove('menu-buka');
+  document.body.style.overflow = '';
+}
+
+$('#layar-tutup').onclick = tutupMenu;
+layar.addEventListener('click', (e) => { if (e.target === layar) tutupMenu(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') tutupMenu(); });
+addEventListener('message', async (e) => {
+  if (!e.data) return;
+  if (e.data.kkm === 'tutup') tutupMenu();
+  if (e.data.kkm === 'keluar') {
+    tutupMenu();
+    await signOut();
+    user = null;
+    admin = false;
+    nomorSebelumnya = null;
+    keluarKeMasuk();
+  }
+});
+
+/* segarkan panggung supaya tidak ada sisa gambar lama */
+function stageUlang() {
+  const A = $('#auth');
+  A.classList.remove('go', 'out', 'keluar');
+  A.style.opacity = '';
+  panelReset();
+  Stage.enter();
+}
+function panelReset() {
+  const p = document.querySelector('.ac');
+  if (!p) return;
+  p.classList.remove('dis', 'gone');
+  p.style.removeProperty('--d');
+  $('#cap').style.opacity = 0;
+  $('#sh').classList.remove('on');
+  $('#prg').classList.remove('on');
+  $('#scr').hidden = true;
+  $('#jb').hidden = true;
+}
+
+/* kembali ke layar masuk tanpa kedip: panggung dibersihkan lalu ditampilkan sekali */
+let nomorSebelumnya = null;
+function keluarKeMasuk() {
+  const A = $('#auth');
+  A.classList.add('keluar');
+  Stage.halt();
+  setTimeout(() => {
+    cur = 'auth';
+    show('auth');
+    A.classList.remove('keluar', 'go', 'out');
+    A.style.opacity = '';
+    $('#bn').hidden = true;
+    $('#depan').classList.remove('tr');
+    setHash('auth');
+    stageUlang();
+  }, 260);
 }
 
 /* ---- peran ---- */
@@ -331,7 +446,7 @@ $$('.lo').forEach((b) => {
     await signOut();
     user = null;
     admin = false;
-    location.replace('/index.html');
+    keluarKeMasuk();
   };
 });
 $('#out').onclick = () => nav('depan');
@@ -364,7 +479,13 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
   if (a) { e.preventDefault(); nav(a.getAttribute('href').slice(1)); return; }
   const d = e.target.closest('#bn a.dis');
-  if (d) { e.preventDefault(); lockedMsg(); }
+  if (d) { e.preventDefault(); lockedMsg(); return; }
+  const m = e.target.closest('#bn a[data-id]');
+  if (m && m.dataset.id !== 'home') {
+    e.preventDefault();
+    const item = I.find((x) => x[0] === m.dataset.id);
+    if (item) bukaMenu(item[4], item[1]);
+  }
 });
 
 /* geser foto dengan mouse */
@@ -708,7 +829,7 @@ const Stage = (() => {
   }
 
   O.enter = () => { if (mode == 'landed') reset(); if (run) return; run = 1; size(); last = performance.now(); raf = requestAnimationFrame(frame); };
-  O.halt = () => { run = 0; cancelAnimationFrame(raf); };
+  O.halt = () => { run = 0; cancelAnimationFrame(raf); g.clearRect(0, 0, vw, vh); };
   O.resize = () => { if (run) size(); };
   O.begin = () => { burst(); mode = 'burst'; tb = 0; A.classList.add('go'); panel.classList.add('dis'); panel.style.setProperty('--d', 0); };
   return O;
@@ -859,6 +980,7 @@ async function isiPapan() {
         await isiPapan();
         cur = location.hash === '#home' ? 'home' : 'depan';
         route();
+        document.body.classList.add('siap');
         return;
       }
       if (p && p.status !== 'aktif') { location.replace('/menunggu.html'); return; }
@@ -866,6 +988,7 @@ async function isiPapan() {
   } catch { /* lanjut ke halaman masuk */ }
   cur = 'auth';
   route();
+  document.body.classList.add('siap');
 })();
 
 /* perbarui papan saat kembali ke halaman ini */

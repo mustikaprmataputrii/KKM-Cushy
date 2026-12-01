@@ -3,7 +3,10 @@ import { isConfigured, PESAN_CONFIG } from './supabase.js';
 import { getSession, getProfile, signOut } from './auth.js';
 import { setAlert, tampilkanHalaman } from './ui.js';
 
+const EMBED = new URLSearchParams(location.search).has('embed');
+
 export function arahkan(url) {
+  if (EMBED) { parent.postMessage({ kkm: 'tutup' }, location.origin); return; }
   window.location.replace(url);
 }
 

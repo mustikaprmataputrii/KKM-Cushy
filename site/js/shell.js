@@ -53,6 +53,7 @@ function pasangIdle() {
   const keluar = async () => {
     bersihkan();
     await signOut();
+    if (EMBED) { parent.postMessage({ kkm: 'keluar' }, location.origin); return; }
     window.location.replace('/index.html?sesi=berakhir');
   };
 
@@ -93,7 +94,10 @@ function pasangIdle() {
 }
 
 /* ------------------------------ shell ------------------------------ */
+const EMBED = new URLSearchParams(location.search).has('embed');
+
 export function pasangShell({ profile, aktif, launcher = null, dalam = false }) {
+  dalam = dalam && !EMBED;
   const namaDepan = String(profile?.full_name || '').split(' ')[0] || 'Anggota';
   const isAdmin = profile?.role === 'admin';
   const kunciAktif = AKTIF[aktif] || null;
@@ -115,7 +119,7 @@ export function pasangShell({ profile, aktif, launcher = null, dalam = false }) 
   }
   if (topbar && dalam) topbar.remove();
 
-  if (dalam && !document.querySelector('.bk')) {
+  if (dalam && !EMBED && !document.querySelector('.bk')) {
     const bk = document.createElement('a');
     bk.className = 'bk';
     bk.href = '/index.html#home';
@@ -212,7 +216,7 @@ export function pasangShell({ profile, aktif, launcher = null, dalam = false }) 
     });
   };
 
-  if (dock && dalam) {
+  if (dock && dalam && !EMBED) {
     dock.hidden = false;
     dock.className = 'dock';
     dock.setAttribute('aria-label', 'Menu');
@@ -241,6 +245,12 @@ export function pasangShell({ profile, aktif, launcher = null, dalam = false }) 
     document.body.classList.add('has-tabbar');
   } else if (tabbar) {
     tabbar.remove();
+  }
+
+  if (EMBED) {
+    document.body.classList.add('embed');
+    const host = document.getElementById('bn');
+    if (host) host.remove();
   }
 
   /* animasi kantung ajaib dan gelombang geser */

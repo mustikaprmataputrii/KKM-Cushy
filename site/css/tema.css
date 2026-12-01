@@ -435,3 +435,34 @@ body.has-dock{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .dock svg{width:22px;height:22px}
 .tema-presensi,.tema-logbook,.tema-catatan,.tema-anggota,.tema-rekap,
 .tema-lbanggota,.tema-brief,.tema-tagihan,.tema-ekspor{padding-top:74px}
+
+
+/* ============ mode panel mengambang ============ */
+body.embed{background:transparent!important}
+body.embed .topbar,
+body.embed .bk,
+body.embed .dock{display:none!important}
+body.embed .app.page{
+  background:transparent!important;
+  padding:14px 16px 20px!important;
+  min-height:0!important;
+  width:100%;max-width:none;
+}
+body.embed .cal,
+body.embed .bookp,
+body.embed .cork,
+body.embed .cat,
+body.embed .env,
+body.embed .pp{max-width:100%}
+body.embed .footer-note{color:rgba(255,246,224,.8);border-color:rgba(255,246,224,.2)}
+body.embed .tema-presensi h1,
+body.embed .tema-logbook h1,
+body.embed .tema-catatan h1,
+body.embed .tema-anggota h1,
+body.embed .tema-rekap h1,
+body.embed .tema-lbanggota h1,
+body.embed .tema-brief h1,
+body.embed .tema-tagihan h1,
+body.embed .tema-ekspor h1{color:#fff6e0}
+body.embed .page__head p{color:rgba(255,246,224,.75)}
+body.embed .card{background:var(--paper)}
