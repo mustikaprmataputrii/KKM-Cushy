@@ -1,11 +1,11 @@
-/*
-  Header keamanan untuk Cloudflare Pages.
-  Berlaku otomatis setelah deploy; tidak berpengaruh saat pratinjau lokal.
-*/
+# Header keamanan untuk Cloudflare Pages.
+# Komentar memakai tanda #, bukan /* */.
+# X-Frame-Options memakai SAMEORIGIN karena panel menu memakai iframe
+# dari domain yang sama. DENY akan membuat panel kosong.
 
 /*
   X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
+  X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
   X-Robots-Tag: noindex, nofollow
@@ -13,3 +13,9 @@
 
 /assets/*
   Cache-Control: public, max-age=86400
+
+/css/*
+  Cache-Control: public, max-age=3600
+
+/js/*
+  Cache-Control: public, max-age=3600
