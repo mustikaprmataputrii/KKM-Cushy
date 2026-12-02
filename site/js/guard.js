@@ -2,8 +2,13 @@
 import { isConfigured, PESAN_CONFIG } from './supabase.js';
 import { getSession, getProfile, signOut } from './auth.js';
 import { setAlert, tampilkanHalaman } from './ui.js';
+import { kedaluwarsa, catatAktivitas } from './sesi.js';
 
 const EMBED = new URLSearchParams(location.search).has('embed');
+
+/* Sembunyikan isi halaman sampai sesi dipastikan sah, supaya data tidak
+   sempat berkedip tampil sebelum pengalihan ke halaman masuk. */
+document.documentElement.classList.add('js-loading');
 
 export function arahkan(url) {
   if (EMBED) { parent.postMessage({ kkm: 'tutup' }, location.origin); return; }
@@ -32,6 +37,17 @@ export async function requireSession({ redirect = '/index.html' } = {}) {
     arahkan(redirect);
     return null;
   }
+  /* Sesi tersimpan tapi sudah ditinggal terlalu lama: wajib login ulang. */
+  if (kedaluwarsa()) {
+    await signOut().catch(() => {});
+    if (EMBED) {
+      parent.postMessage({ kkm: 'keluar' }, location.origin);
+      return null;
+    }
+    window.location.replace(redirect);
+    return null;
+  }
+  catatAktivitas();
   return session;
 }
 
@@ -54,6 +70,8 @@ export async function requireAktif() {
     arahkan('/menunggu.html');
     return null;
   }
+  /* Baru sekarang isi halaman boleh tampil. */
+  tampilkanHalaman();
   return { session, profile };
 }
 

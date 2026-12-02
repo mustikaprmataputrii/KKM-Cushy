@@ -5,8 +5,6 @@ import { requireSession } from '../guard.js';
 import { $, setAlert, setBusy, tampilkanHalaman } from '../ui.js';
 import { APP } from '../config.js';
 
-tampilkanHalaman();
-
 $('#kontak-admin').textContent = `${APP.adminNama} · ${APP.adminEmail}`;
 
 const el = {
@@ -96,11 +94,13 @@ document.addEventListener('visibilitychange', () => {
     el.judul.textContent = 'Belum terhubung';
     el.pesan.textContent = PESAN_CONFIG;
     el.btnCek.disabled = true;
+    tampilkanHalaman();
     return;
   }
   const session = await requireSession();
   if (!session) return;
   userId = session.user.id;
+  tampilkanHalaman();
   await periksa();
   mulaiPantau();
 })();

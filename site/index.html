@@ -61,6 +61,24 @@ button,input,textarea,select{font:inherit}
 .ac .go[disabled]{opacity:.6;cursor:progress}
 .ac .er{color:#ffb4a8;min-height:20px;font-size:13px;margin-top:10px}
 .ac .nt2{font-size:11px;color:#bfb394;margin-top:6px}
+.pw-kotak{position:relative;display:block}
+.pw-kotak input{padding-right:74px}
+.pw-toggle{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  min-height:34px;padding:0 12px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,250,235,.3);background:rgba(255,250,235,.12);
+  color:#fff6e0;font:inherit;font-size:12px;letter-spacing:.04em;
+}
+.pw-toggle:hover{background:rgba(255,250,235,.22)}
+.pw-toggle[aria-pressed="true"]{background:#e9b949;color:#2b1a0e;border-color:#e9b949}
+.sesi-peringatan{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,10,5,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sesi-peringatan__isi{width:min(420px,100%);background:var(--paper);color:#2b1a0e;border:1px solid var(--line);border-radius:6px;padding:22px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.sesi-peringatan__isi h2{margin:0 0 6px;font-size:20px;color:#2b1a0e;font-family:Fraunces,serif}
+.sesi-peringatan__isi p{margin:0 0 16px;font-size:14px;color:#2b1a0e}
+.sesi-peringatan__isi button{display:block;width:100%;min-height:44px;margin-bottom:8px;border-radius:8px;cursor:pointer;font-size:15px;border:1px solid #2b1a0e}
+.sesi-peringatan__isi button:last-child{margin-bottom:0}
+.sesi-peringatan__isi #sesi-lanjut{background:#e9b949;color:#2b1a0e;border-color:#e9b949;font-weight:bold}
+.sesi-peringatan__isi #sesi-keluar{background:transparent;color:#2b1a0e}
 @media(max-width:700px){.am{justify-content:center;padding:0 14px}.vig{background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(6,14,6,.6) 100%),linear-gradient(0deg,rgba(8,16,8,.5),transparent 70%)}}
 
 #cap{position:absolute;left:0;right:0;bottom:11vh;z-index:4;text-align:center;color:#fff8e4;font:700 clamp(18px,2.6vw,28px) Fraunces,serif;text-shadow:0 2px 16px rgba(0,0,0,.8);padding:0 20px;opacity:0;transition:opacity .6s;pointer-events:none}
@@ -205,8 +223,18 @@ body:not(.siap) .pg{visibility:hidden}
 <h1>Balai Desa Sumbersari</h1><div class="sb2">Web Administrasi KKM</div>
 <div class="tabs" role="tablist"><button type="button" class="on" data-m="in" role="tab">Masuk</button><button type="button" data-m="up" role="tab">Daftar</button></div>
 <label for="fi"><span id="fil">Email kampus</span></label><input id="fi" autocomplete="username" inputmode="email" placeholder="240605110xxx@student.uin-malang.ac.id">
-<label for="fp">Kata sandi</label><input id="fp" type="password" autocomplete="current-password">
-<div data-f="up" hidden><label for="fp2">Ulangi kata sandi</label><input id="fp2" type="password" autocomplete="new-password"></div>
+<label for="fp">Kata sandi</label>
+<div class="pw-kotak">
+  <input id="fp" type="password" autocomplete="current-password">
+  <button type="button" class="pw-toggle" data-untuk="fp" aria-label="Tampilkan kata sandi">Lihat</button>
+</div>
+<div data-f="up" hidden>
+  <label for="fp2">Ulangi kata sandi</label>
+  <div class="pw-kotak">
+    <input id="fp2" type="password" autocomplete="new-password">
+    <button type="button" class="pw-toggle" data-untuk="fp2" aria-label="Tampilkan kata sandi">Lihat</button>
+  </div>
+</div>
 <button class="go" id="fg" type="submit">Masuk ke desa</button>
 <div class="er" id="fe" role="alert"></div>
 <div class="nt2">Gunakan email NIM Anda. Akun baru menunggu persetujuan Sekretaris.</div>
@@ -256,6 +284,10 @@ body:not(.siap) .pg{visibility:hidden}
 <script type="module">
 import { supabase, isConfigured, PESAN_CONFIG } from '/js/supabase.js';
 import { signIn, signUp, signOut, getSession, getProfile, pesanAuth } from '/js/auth.js';
+import {
+  validasiEmailKampus, pasangIdle, catatAktivitas,
+  kedaluwarsa, lupakanAktivitas,
+} from '/js/sesi.js';
 import { APP } from '/js/config.js';
 
 const $ = (s) => document.querySelector(s);
@@ -373,11 +405,7 @@ addEventListener('message', async (e) => {
   if (e.data.kkm === 'tutup') tutupMenu();
   if (e.data.kkm === 'keluar') {
     tutupMenu();
-    await signOut();
-    user = null;
-    admin = false;
-    nomorSebelumnya = null;
-    keluarKeMasuk();
+    await keluarSesi();
   }
 });
 
@@ -401,8 +429,27 @@ function panelReset() {
   $('#jb').hidden = true;
 }
 
-/* kembali ke layar masuk tanpa kedip: panggung dibersihkan lalu ditampilkan sekali */
-let nomorSebelumnya = null;
+/* keluar lengkap: akhiri sesi Supabase, bersihkan pengawas, kembali ke layar masuk */
+async function keluarSesi() {
+  try { await signOut(); } catch { /* tetap bersihkan tampilan */ }
+  user = null;
+  admin = false;
+  pengawas.bersihkan();
+  lupakanAktivitas();
+  ['fi', 'fp', 'fp2'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  $$('.pw-toggle').forEach((b) => {
+    const input = document.getElementById(b.dataset.untuk);
+    if (input) input.type = 'password';
+    b.textContent = 'Lihat';
+    b.setAttribute('aria-pressed', 'false');
+  });
+  $('#fe').textContent = '';
+  keluarKeMasuk();
+}
+
 function keluarKeMasuk() {
   const A = $('#auth');
   A.classList.add('keluar');
@@ -418,6 +465,27 @@ function keluarKeMasuk() {
     stageUlang();
   }, 260);
 }
+
+
+/* ---- tombol lihat / sembunyi kata sandi ---- */
+$$('.pw-toggle').forEach((b) => {
+  b.onclick = () => {
+    const input = document.getElementById(b.dataset.untuk);
+    if (!input) return;
+    const tampil = input.type === 'password';
+    input.type = tampil ? 'text' : 'password';
+    b.textContent = tampil ? 'Sembunyi' : 'Lihat';
+    b.setAttribute('aria-pressed', String(tampil));
+    b.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    input.focus({ preventScroll: true });
+  };
+});
+
+/* ---- pengawas tidak aktif: hanya berlaku setelah login ---- */
+const pengawas = pasangIdle({
+  aktif: () => Boolean(user),
+  onKeluar: () => keluarSesi(),
+});
 
 /* ---- peran ---- */
 function role() {
@@ -442,12 +510,7 @@ function role() {
 }
 
 $$('.lo').forEach((b) => {
-  b.onclick = async () => {
-    await signOut();
-    user = null;
-    admin = false;
-    keluarKeMasuk();
-  };
+  b.onclick = () => keluarSesi();
 });
 $('#out').onclick = () => nav('depan');
 
@@ -523,8 +586,10 @@ $('#af').onsubmit = async (e) => {
   const E = (m) => { $('#fe').textContent = m; };
   const email = $('#fi').value.trim().toLowerCase();
   const pw = $('#fp').value;
+  E('');
   if (!isConfigured) return E(PESAN_CONFIG);
-  if (!email) return E('Isi email kampus dulu.');
+  const cekEmail = validasiEmailKampus(email);
+  if (!cekEmail.ok) return E(cekEmail.pesan);
   if (pw.length < 8) return E('Kata sandi minimal 8 karakter.');
   if (mode === 'up' && pw !== $('#fp2').value) return E('Kata sandi belum sama.');
 
@@ -533,17 +598,19 @@ $('#af').onsubmit = async (e) => {
   tombol.textContent = mode === 'in' ? 'Membuka desa...' : 'Mendaftarkan...';
   try {
     if (mode === 'in') {
-      await signIn(email, pw);
+      await signIn(cekEmail.email, pw);
       const s = await getSession();
       const p = s ? await getProfile(s.user.id) : null;
       if (!p) throw new Error('profil-tidak-ada');
       if (p.status !== 'aktif') { location.replace('/menunggu.html'); return; }
       user = p;
+      catatAktivitas();
       role();
+      pengawas.mulai();
       await isiPapan();
       if (reduced) nav('depan'); else startJourney();
     } else {
-      const hasil = await signUp(email, pw);
+      const hasil = await signUp(cekEmail.email, pw);
       if (!hasil.session) {
         E('Pendaftaran tercatat. Akun menunggu persetujuan Sekretaris.');
         return;
@@ -971,19 +1038,23 @@ async function isiPapan() {
   }
   try {
     const s = await getSession();
-    if (s) {
+    if (s && kedaluwarsa()) {
+      await signOut();
+    } else if (s) {
       const p = await getProfile(s.user.id);
-      if (p && p.status === 'aktif') {
-        user = p;
-        admin = p.role === 'admin';
-        role();
-        await isiPapan();
-        cur = location.hash === '#home' ? 'home' : 'depan';
-        route();
-        document.body.classList.add('siap');
-        return;
-      }
-      if (p && p.status !== 'aktif') { location.replace('/menunggu.html'); return; }
+        if (p && p.status === 'aktif') {
+          user = p;
+          admin = p.role === 'admin';
+          catatAktivitas();
+          role();
+          pengawas.mulai();
+          await isiPapan();
+          cur = location.hash === '#home' ? 'home' : 'depan';
+          route();
+          document.body.classList.add('siap');
+          return;
+        }
+        if (p && p.status !== 'aktif') { location.replace('/menunggu.html'); return; }
     }
   } catch { /* lanjut ke halaman masuk */ }
   cur = 'auth';

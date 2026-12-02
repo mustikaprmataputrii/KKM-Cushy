@@ -1,10 +1,8 @@
 /* Shell bersama: topbar, menu bawah, menu kantung ajaib, dan auto-logout. */
 import { signOut } from './auth.js';
 import { MENU, RUTE, AKTIF, svg48 } from './icons.js';
+import { pasangIdle } from './sesi.js';
 
-const MENIT_IDLE = 10;
-const IDLE_MS = MENIT_IDLE * 60 * 1000;
-const PERINGATAN_MS = 60 * 1000;
 
 function labelPendek(label) {
   return label
@@ -14,83 +12,6 @@ function labelPendek(label) {
     .replace('Kaset Policy Brief', 'Kaset')
     .replace('Checklist Tagihan', 'Checklist')
     .replace('Ekspor dan Cadangan', 'Ekspor');
-}
-
-/* ------------------------------ auto-logout ------------------------------ */
-function pasangIdle() {
-  const kotak = document.createElement('div');
-  kotak.className = 'sesi-peringatan';
-  kotak.id = 'sesi-peringatan';
-  kotak.hidden = true;
-  kotak.setAttribute('role', 'alertdialog');
-  kotak.innerHTML =
-    '<div class="sesi-peringatan__isi">' +
-    '<h2>Sesi akan berakhir</h2>' +
-    '<p>Karena tidak ada aktivitas, Anda akan keluar otomatis dalam ' +
-    '<strong id="sesi-detik">60</strong> detik.</p>' +
-    '<button class="btn btn--primary" type="button" id="sesi-lanjut">Tetap masuk</button>' +
-    '<button class="btn btn--ghost" type="button" id="sesi-keluar">Keluar sekarang</button>' +
-    '</div>';
-  document.body.appendChild(kotak);
-
-  const detik = kotak.querySelector('#sesi-detik');
-  const lanjut = kotak.querySelector('#sesi-lanjut');
-  const keluarSekarang = kotak.querySelector('#sesi-keluar');
-
-  let timerUtama = null;
-  let timerPeringatan = null;
-  let hitung = null;
-  let sisa = 0;
-
-  const bersihkan = () => {
-    clearTimeout(timerUtama);
-    clearTimeout(timerPeringatan);
-    clearInterval(hitung);
-    hitung = null;
-    kotak.hidden = true;
-  };
-
-  const keluar = async () => {
-    bersihkan();
-    await signOut();
-    if (EMBED) { parent.postMessage({ kkm: 'keluar' }, location.origin); return; }
-    window.location.replace('/index.html?sesi=berakhir');
-  };
-
-  const peringatkan = () => {
-    sisa = Math.round(PERINGATAN_MS / 1000);
-    detik.textContent = String(sisa);
-    kotak.hidden = false;
-    clearInterval(hitung);
-    hitung = setInterval(() => {
-      sisa -= 1;
-      detik.textContent = String(Math.max(0, sisa));
-      if (sisa <= 0) clearInterval(hitung);
-    }, 1000);
-  };
-
-  const mulai = () => {
-    bersihkan();
-    timerPeringatan = setTimeout(peringatkan, IDLE_MS - PERINGATAN_MS);
-    timerUtama = setTimeout(keluar, IDLE_MS);
-  };
-
-  lanjut.addEventListener('click', mulai);
-  keluarSekarang.addEventListener('click', keluar);
-
-  const aktivitas = () => {
-    if (kotak.hidden) mulai();
-  };
-
-  ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach((nama) => {
-    window.addEventListener(nama, aktivitas, { passive: true });
-  });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') aktivitas();
-  });
-
-  mulai();
-  return { mulai, keluar };
 }
 
 /* ------------------------------ shell ------------------------------ */
@@ -376,7 +297,13 @@ export function pasangShell({ profile, aktif, launcher = null, dalam = false }) 
     if (e.key === 'Escape' && papan.classList.contains('buka')) tutup();
   });
 
-  pasangIdle();
+  pasangIdle({
+    onKeluar: async () => {
+      await signOut();
+      if (EMBED) { parent.postMessage({ kkm: 'keluar' }, location.origin); return; }
+      window.location.replace('/index.html?sesi=berakhir');
+    },
+  });
 
   return { buka, tutup };
 }
