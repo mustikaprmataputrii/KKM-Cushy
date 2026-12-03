@@ -151,19 +151,37 @@ export const SUPABASE_ANON_KEY = 'eyJhbGciOi...';
 
 Jangan pernah memakai kunci `service_role` di file ini.
 
-### Deploy ke Cloudflare Pages (lewat GitHub)
+### Deploy ke Cloudflare Pages
 
-Repositori: <https://github.com/mustikaprmataputrii/KKM-Cushy>
+Situs produksi: **<https://kkm-cushy.pages.dev>**
 
-1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** →
-   **Connect to Git** → pilih repo `KKM-Cushy`.
-2. Isi konfigurasi build:
-   - Framework preset: **None**
-   - Build command: **kosongkan**
-   - Build output directory: **`site`**
-3. **Save and Deploy**. Situs aktif di `https://kkm-cushy.pages.dev` (nama menyesuaikan).
-4. Setiap `git push` ke `main` otomatis menjadi versi baru. Deployment lama
-   tetap tersimpan dan bisa dikembalikan dari tab *Deployments*.
+Proyek Cloudflare Pages `kkm-cushy` (akun `mustikapermata17@gmail.com`) dibuat
+lewat unggah langsung (*Direct Upload*), bukan lewat integrasi Git. Artinya
+`git push` **tidak** otomatis memperbarui situs.
+
+Untuk memperbarui situs setelah kode berubah:
+
+```powershell
+# sekali saja: pasang wrangler
+npm install wrangler
+
+# login (sekali per sesi; browser akan terbuka)
+npx wrangler login
+
+# unggah ulang folder site
+npx wrangler pages deploy "D:\SEMESTER 5\KKM\site" `
+  --project-name kkm-cushy --branch main --commit-dirty=true
+```
+
+Bila muncul galat `Access to the path 'D:\node_modules\.cache\wrangler' is denied`
+(Node dipasang di `D:\` yang hanya-baca), arahkan cache ke folder lain:
+
+```powershell
+$env:WRANGLER_CACHE_DIR = "$env:LOCALAPPDATA\wrangler-cache"
+```
+
+Deployment lama tetap tersimpan di tab *Deployments* dan bisa dikembalikan
+(*Rollback*) kapan saja.
 
 > Repo ini **publik**, karena itu `02_seed_peserta.local.sql` (nama + NIM asli)
 > tidak ikut di-commit. Bila ingin repo privat: GitHub → **Settings** →
