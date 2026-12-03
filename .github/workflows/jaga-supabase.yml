@@ -1,0 +1,71 @@
+# Menjaga proyek Supabase tetap aktif.
+#
+# Supabase gratis menjeda proyek setelah 7 hari tanpa aktivitas database.
+# Workflow ini mengirim query sungguhan setiap 5 hari, sehingga proyek
+# tidak pernah mencapai batas 7 hari tersebut.
+#
+# Query diarahkan ke tabel referensi publik (prodi, divisi, proker,
+# jenis tagihan). Tabel itu memang boleh dibaca tanpa login, jadi tidak
+# ada data peserta yang tersentuh.
+#
+# Batas percobaan 5 hari + jeda 2 hari = maksimal 7 hari sejak aktivitas
+# terakhir. Karena itu jadwal juga diberi toleransi 1 hari sebelum batas.
+#
+# Menjalankan manual: tab Actions -> "Jaga Supabase tetap aktif" -> Run workflow.
+
+name: Jaga Supabase tetap aktif
+
+on:
+  schedule:
+    # Setiap 5 hari, pukul 03:17 UTC (10:17 WIB).
+    - cron: '17 3 */5 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: jaga-supabase
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Kirim query ke Supabase
+        env:
+          SUPABASE_URL: https://hsuzoluxctsrdwbolqmr.supabase.co
+          # Kunci "anon" memang dirancang publik; keamanan data dijaga RLS.
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzdXpvbHV4Y3RzcmR3Ym9scW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjMzNDcsImV4cCI6MjExMTU5OTM0N30.dr3oCrIK-mBLXUMyZ0So5tz4kV_jh_K6Emtwzj2vAqI
+        run: |
+          set -euo pipefail
+
+          gagal=0
+          for tabel in ref_prodi ref_divisi ref_proker ref_jenis_tagihan; do
+            kode=$(curl -sS -o /tmp/balasan.json -w '%{http_code}' \
+              --max-time 30 --retry 3 --retry-delay 5 --retry-connrefused \
+              -H "apikey: ${SUPABASE_ANON_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+              "${SUPABASE_URL}/rest/v1/${tabel}?select=nama&limit=1")
+
+            echo "${tabel}: HTTP ${kode}"
+            if [ "${kode}" != "200" ]; then
+              echo "  balasan: $(cat /tmp/balasan.json)"
+              gagal=1
+            fi
+          done
+
+          if [ "${gagal}" -ne 0 ]; then
+            echo "::error::Sebagian query gagal. Proyek mungkin sedang dijeda; buka dashboard Supabase dan klik Resume."
+            exit 1
+          fi
+
+          echo "Database menanggapi normal. Proyek tetap aktif."
+
+      - name: Catat waktu
+        if: always()
+        run: |
+          echo "### Ping Supabase" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Waktu: $(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Tujuan: \`hsuzoluxctsrdwbolqmr.supabase.co\`" >> "$GITHUB_STEP_SUMMARY"
