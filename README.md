@@ -229,8 +229,20 @@ Target go-live **27 Desember 2026**. Cadangan jika terlambat: Google Form/Sheets
 
 - **Backup mingguan wajib.** Paket gratis Supabase tidak punya backup otomatis.
   Admin menekan "Ekspor seluruh data" tiap minggu → simpan ke Google Drive.
-- **Proyek Supabase dijeda setelah 7 hari tanpa aktivitas.** Selama KKM aman
-  karena dipakai harian. Setelah 5 Feb, buka sekali seminggu.
+- **Proyek Supabase dijeda setelah 7 hari tanpa aktivitas database.** Selama KKM
+  aman karena dipakai harian. Supaya tetap hidup saat libur, ada penjaga
+  otomatis: `.github/workflows/jaga-supabase.yml` mengirim query sungguhan
+  setiap 5 hari lewat GitHub Actions (gratis untuk repo publik, jalan di
+  server GitHub, laptop tidak perlu menyala).
+  - Cek riwayat: tab **Actions** → *Jaga Supabase tetap aktif*.
+  - Jalankan manual: **Actions** → *Jaga Supabase tetap aktif* → **Run workflow**.
+  - Bila suatu saat workflow dinonaktifkan GitHub (repo sepi 60 hari), cukup
+    buka aplikasi KKM sekali — login anggota sudah dihitung aktivitas database.
+  - Bila proyek sudah telanjur dijeda: Supabase Dashboard → pilih proyek →
+    **Resume project**. Data tidak hilang, tersedia sampai 1 tahun.
+  - Query-nya hanya membaca tabel referensi publik (prodi, divisi, proker,
+    jenis tagihan), jadi tidak menyentuh data peserta. Versi SQL manual:
+    `supabase/ping.sql`.
 - **Netlify/Cloudflare hanya menyajikan file statis** — tidak ada server yang
   harus menyala. Laptop hanya dipakai saat mengubah kode & deploy.
 - Kunci `anon` boleh publik. **Jangan pernah** menaruh `service_role` di repo.

@@ -8,8 +8,12 @@
 # jenis tagihan). Tabel itu memang boleh dibaca tanpa login, jadi tidak
 # ada data peserta yang tersentuh.
 #
-# Batas percobaan 5 hari + jeda 2 hari = maksimal 7 hari sejak aktivitas
-# terakhir. Karena itu jadwal juga diberi toleransi 1 hari sebelum batas.
+# PENTING: jadwal cron GitHub hanya "best effort" — saat antrean padat,
+# jadwal bisa terlewat. Karena itu bila satu jadwal terlewat, jaraknya
+# menjadi 10 hari dan proyek bisa sempat dijeda. Cara aman: jalankan
+# workflow sekali secara manual dari HP setiap kali Anda ingat, karena
+# menjalankan manual selalu dijalankan. Atau cukup buka aplikasi KKM;
+# login anggota sudah dihitung sebagai aktivitas database.
 #
 # Menjalankan manual: tab Actions -> "Jaga Supabase tetap aktif" -> Run workflow.
 
@@ -18,6 +22,8 @@ name: Jaga Supabase tetap aktif
 on:
   schedule:
     # Setiap 5 hari, pukul 03:17 UTC (10:17 WIB).
+    # Pola */5 menghasilkan tanggal 1, 6, 11, 16, 21, 26, 31, sehingga
+    # jarak antar jadwal paling lama 5 hari — di bawah batas jeda 7 hari.
     - cron: '17 3 */5 * *'
   workflow_dispatch:
 
