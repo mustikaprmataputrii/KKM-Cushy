@@ -100,8 +100,8 @@ Halaman admin (semua aktif):
 | 11 | Moh. Wirdiyan Wadudi | 240605110248 | TI | Perkap | Development Desa |
 | 12 | Muhammad Refki Andesta | 240605110232 | TI | Acara | Pendidikan |
 | 13 | Nadya Clarissa Azzahra | 240605110166 | TI | PDD | Development Desa |
-| 14 | Donna Nathaniel Putri | 240205110295 | HKI | Humas | Development Desa |
-| 15 | Maghfira Fasyadina | 240205110298 | HKI | PDD | Pendidikan |
+| 14 | Donna Nathaniel Putri | 240201110295 | HKI | Humas | Development Desa |
+| 15 | Maghfira Fasyadina | 240201110298 | HKI | PDD | Pendidikan |
 
 Pembagian 5-5-5 per proker dan 1-1-1-3-3-3-3 per divisi sudah dicek konsisten.
 
